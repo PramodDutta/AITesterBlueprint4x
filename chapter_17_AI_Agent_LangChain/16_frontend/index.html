@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Story QA Pipeline · Jira → RAG → Plan → Browser → Slack</title>
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec;
+            --accent:#2f5bea; --pass:#12805c; --fail:#c4320a; --warn:#b54708; --idle:#98a2b3; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1100px; margin:0 auto; padding:28px 20px 60px; }
+    h1 { font-size:22px; margin:0 0 4px; }
+    .sub { color:var(--muted); margin:0 0 18px; }
+    .flow { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; font-size:12.5px; }
+    .flow span { background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px 10px; color:var(--muted); }
+    .flow span.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; }
+    textarea { width:100%; min-height:80px; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+               font:13px/1.5 ui-monospace,Menlo,monospace; resize:vertical; }
+    .hint { color:var(--muted); font-size:12.5px; margin:6px 0 12px; }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .opts { margin-left:auto; display:flex; gap:14px; color:var(--muted); align-items:center; }
+    .opts label { display:flex; gap:5px; align-items:center; }
+    .opts input[type=number] { width:48px; padding:3px 5px; border:1px solid var(--line); border-radius:6px; }
+    button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; }
+    button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .error { background:#fef3f2; border:1px solid #fecdca; color:var(--fail); padding:10px 12px; border-radius:8px; margin-top:12px; }
+    .status { display:flex; gap:10px; align-items:center; margin-bottom:14px; color:var(--muted); }
+    .spin { width:14px; height:14px; border:2px solid #d0d5dd; border-top-color:var(--accent); border-radius:50%; animation:s 1s linear infinite; }
+    @keyframes s { to { transform:rotate(360deg); } }
+    .story-head { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+    .story-head h3 { margin:0; font-size:16px; }
+    .story-head .app { color:var(--muted); font-size:12.5px; }
+    a { color:var(--accent); text-decoration:none; }
+    .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+    .PASSED { background:#e7f6ef; color:var(--pass); }
+    .FAILED, .ERROR, .error-stage { background:#fef3f2; color:var(--fail); }
+    .UNKNOWN, .NOTRUN { background:#fffaeb; color:var(--warn); }
+    .running, .retrieving, .planning, .executing, .fetching { background:#eef4ff; color:var(--accent); }
+    .queued, .planned, .done { background:#f2f4f7; color:var(--idle); }
+    .AUTO { background:#eef4ff; color:var(--accent); }
+    .MANUAL { background:#f2f4f7; color:var(--muted); }
+    details { margin-top:10px; }
+    summary { cursor:pointer; color:var(--muted); font-size:13px; }
+    .hits { margin:8px 0 0; padding-left:18px; font-size:13px; }
+    .hits code { color:var(--muted); }
+    table { width:100%; border-collapse:collapse; margin-top:12px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+    td.c { width:30px; }
+    .steps { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:12.5px; }
+    .why { color:var(--muted); font-size:12px; margin-top:4px; }
+    .result { background:#fbfcfd; }
+    .final { white-space:pre-wrap; font:12px/1.5 ui-monospace,Menlo,monospace; background:#101828; color:#e4e7ec;
+             padding:12px; border-radius:8px; max-height:300px; overflow:auto; margin:0; }
+    .result img { max-width:100%; border:1px solid var(--line); border-radius:8px; margin-top:8px; }
+    .muted { color:var(--muted); }
+    .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:18px; }
+    .tabs button { border:none; border-bottom:2px solid transparent; border-radius:0; background:none; padding:9px 14px; color:var(--muted); }
+    .tabs button.on { color:var(--accent); border-bottom-color:var(--accent); }
+    .tabs .count { font-weight:400; color:var(--muted); font-size:12px; margin-left:4px; }
+    .libbar { display:flex; gap:8px; flex-wrap:wrap; }
+    .libbar input[type=search] { flex:1; min-width:240px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+    .libbar select { padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+    .keylink { color:var(--accent); cursor:pointer; font-weight:600; }
+    .tag { display:inline-block; font-size:11.5px; color:var(--muted); background:#f2f4f7; border-radius:5px; padding:1px 6px; margin-right:4px; }
+    .how img { width:100%; border:1px solid var(--line); border-radius:10px; display:block; }
+    .how ol { margin:0; padding-left:20px; }
+    .how li { margin-bottom:10px; }
+    .how li b { color:var(--ink); }
+    .how code { background:#f2f4f7; padding:1px 5px; border-radius:4px; font-size:12.5px; }
+    .pager { display:flex; gap:8px; align-items:center; justify-content:flex-end; margin-top:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+const BUSY = ["planning", "executing"];
+const STAGE_LABEL = { queued:"Queued", retrieving:"Retrieving (RAG)", planning:"Planning (Groq)", planned:"Planned",
+  executing:"Executing", done:"Done", error:"Error" };
+
+function Pill({ s, label }) {
+  const cls = s === "NOT RUN" ? "NOTRUN" : s === "error" ? "error-stage" : s;
+  return <span className={`pill ${cls}`}>{label || STAGE_LABEL[s] || s}</span>;
+}
+
+function Story({ s, selected, toggle, locked, onKey }) {
+  const [openRes, setOpenRes] = useState({});
+  const cases = s.plan?.test_cases || [];
+  return (
+    <div className="card">
+      <div className="story-head">
+        <h3><a href={s.url} target="_blank">{s.key}</a> {s.summary}</h3>
+        <span style={{ marginLeft: "auto" }}>
+          {s.verdict ? <Pill s={s.verdict} label={`Verdict: ${s.verdict}`} /> : <Pill s={s.stage} />}
+        </span>
+      </div>
+      <div className="app">Runs against <code>{s.app_url}</code>
+        {s.report_md && <> · <a href={`/reports/${s.report_md}`} target="_blank">story report</a></>}</div>
+      {s.error && <div className="error">{s.error}</div>}
+
+      {s.hits.length > 0 && (
+        <details>
+          <summary>RAG: {s.hits.length} similar existing test cases used for grounding</summary>
+          <ul className="hits">{s.hits.map(h =>
+            <li key={h.key}><span className="keylink" onClick={() => onKey(h.key)}>{h.key}</span> {h.summary} <code>score {h.score}</code></li>)}</ul>
+        </details>
+      )}
+
+      {s.plan && <>
+        <p className="muted" style={{ margin: "12px 0 0" }}><b style={{ color: "var(--ink)" }}>Scope:</b> {s.plan.scope}</p>
+        <table>
+          <thead><tr><th></th><th>Test case</th><th>Type</th><th>Priority</th><th>Result</th></tr></thead>
+          <tbody>{cases.map(c => {
+            const r = s.results[c.id];
+            return (
+              <React.Fragment key={c.id}>
+                <tr>
+                  <td className="c"><input type="checkbox" checked={!!selected[c.id]} disabled={locked}
+                    onChange={() => toggle(s.key, c.id)} /></td>
+                  <td>
+                    <b>{c.id}</b> {c.title}
+                    {c.grounded_on.length > 0 && <span className="muted"> · grounded on {c.grounded_on.map((k, i) =>
+                      <span key={k}>{i ? ", " : ""}<span className="keylink" onClick={() => onKey(k)}>{k}</span></span>)}</span>}
+                    <details><summary>{c.steps.length} steps · expected result</summary>
+                      <ol className="steps">{c.steps.map((st, i) => <li key={i}>{st}</li>)}</ol>
+                      <div className="why"><b>Expected:</b> {c.expected_result}</div>
+                    </details>
+                    <div className="why">{c.reason}</div>
+                  </td>
+                  <td><Pill s={c.automatable ? "AUTO" : "MANUAL"} label={c.automatable ? "Auto" : "Manual"} /></td>
+                  <td className="muted">{c.priority}</td>
+                  <td>{r ? <span style={{ cursor: r.report !== undefined ? "pointer" : "default" }}
+                      onClick={() => setOpenRes(o => ({ ...o, [c.id]: !o[c.id] }))}>
+                      <Pill s={r.status} label={r.status === "running" ? "Running" : r.status === "queued" ? "Queued" : r.status} />
+                      {r.report !== undefined && <span className="muted"> ▾</span>}
+                    </span> : <span className="muted">-</span>}</td>
+                </tr>
+                {r && openRes[c.id] && r.report !== undefined && (
+                  <tr className="result"><td></td><td colSpan={4}>
+                    {r.error && <div className="error">{r.error}</div>}
+                    {r.report && <pre className="final">{r.report}</pre>}
+                    {r.screenshot && <img src={`/screenshots/${r.screenshot}`} alt={`${c.id} screenshot`} />}
+                  </td></tr>
+                )}
+              </React.Fragment>
+            );
+          })}</tbody>
+        </table>
+      </>}
+    </div>
+  );
+}
+
+function Pipeline({ onKey }) {
+  const [input, setInput] = useState("");
+  const [useRag, setUseRag] = useState(true);
+  const [headless, setHeadless] = useState(false);
+  const [maxCases, setMaxCases] = useState(3);
+  const [state, setState] = useState(null);
+  const [selected, setSelected] = useState({});   // { storyKey: { caseId: true } }
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const status = state?.status || "idle";
+  const busy = BUSY.includes(status);
+
+  useEffect(() => {  // poll while the server is working
+    let t;
+    const tick = async () => {
+      try {
+        const s = await api("/api/status");
+        setState(s);
+        if (BUSY.includes(s.status)) t = setTimeout(tick, 1000);
+      } catch (e) { setError(e.message); }
+    };
+    tick();
+    return () => clearTimeout(t);
+  }, [busy]);
+
+  // When plans arrive, pre-tick what the planner marked automatable
+  useEffect(() => {
+    if (!state) return;
+    setSelected(prev => {
+      const next = { ...prev };
+      for (const s of state.stories) {
+        if (s.plan && !next[s.key]) {
+          next[s.key] = Object.fromEntries(s.plan.test_cases.filter(c => c.selected).map(c => [c.id, true]));
+        }
+      }
+      return next;
+    });
+  }, [state]);
+
+  const act = async (fn) => { setError(""); setSending(true);
+    try { await fn(); } catch (e) { setError(e.message); } finally { setSending(false); } };
+
+  const doPlan = () => act(async () => { setSelected({}); setState(await api("/api/plan", { input, use_rag: useRag })); });
+  const doRun = () => act(async () => {
+    const payload = Object.fromEntries(Object.entries(selected).map(([k, v]) =>
+      [k, Object.keys(v).filter(id => v[id])]));
+    setState(await api("/api/execute", { selected: payload, headless, max_cases: Number(maxCases) }));
+  });
+  const toggle = (key, id) => setSelected(p => ({ ...p, [key]: { ...p[key], [id]: !p[key]?.[id] } }));
+
+  const stories = state?.stories || [];
+  const nSelected = Object.values(selected).reduce((n, v) => n + Object.values(v).filter(Boolean).length, 0);
+  const step = { idle: 0, planning: 1, planned: 2, executing: 3, done: 4, error: 4 }[status];
+
+  return (
+    <div>
+      <div className="flow">
+        {["1 Fetch", "2 Retrieve + Plan", "3 Review (gate)", "4 Execute", "5 Report"].map((l, i) =>
+          <span key={l} className={i === step || (step === 1 && i === 0) ? "on" : ""}>{l}</span>)}
+      </div>
+
+      <div className="card">
+        <textarea value={input} onChange={e => setInput(e.target.value)} disabled={busy}
+          placeholder={"VWO-49, VWO-150\n\nor a JQL query:\nproject = VWO AND labels = e2e"} />
+        <div className="hint">Story keys or browse URLs (comma or newline separated), or JQL. Each story runs against the first URL in its description, or the VWO login page if it has none.</div>
+        <div className="row">
+          <button className="primary" onClick={doPlan} disabled={sending || busy || !input.trim()}>Fetch & plan</button>
+          <button className="primary" onClick={doRun} disabled={sending || status !== "planned" || nSelected === 0}>
+            Run selected ({nSelected})</button>
+          <div className="opts">
+            <label><input type="checkbox" checked={useRag} onChange={e => setUseRag(e.target.checked)} disabled={busy} /> Use RAG</label>
+            <label><input type="checkbox" checked={headless} onChange={e => setHeadless(e.target.checked)} disabled={busy} /> Headless</label>
+            <label>Max cases / story <input type="number" min="1" max="10" value={maxCases}
+              onChange={e => setMaxCases(e.target.value)} disabled={busy} /></label>
+          </div>
+        </div>
+        {error && <div className="error">{error}</div>}
+      </div>
+
+      {stories.length > 0 && (
+        <div className="status">
+          {busy && <div className="spin" />}
+          <span>{state.message}</span>
+          {state.summary_md && <a style={{ marginLeft: "auto" }} href={`/reports/${state.summary_md}`} target="_blank">Combined run report</a>}
+        </div>
+      )}
+      {stories.map(s => <Story key={s.key} s={s} selected={selected[s.key] || {}} toggle={toggle}
+        locked={status !== "planned"} onKey={onKey} />)}
+    </div>
+  );
+}
+
+function Library({ query, setQuery }) {
+  const [component, setComponent] = useState("");
+  const [type, setType] = useState("");
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [open, setOpen] = useState({});
+
+  useEffect(() => { setPage(1); }, [query, component, type]);
+  useEffect(() => {  // debounce typing so each keystroke is not a search
+    const t = setTimeout(async () => {
+      try {
+        const qs = new URLSearchParams({ q: query, component, type, page });
+        setData(await api(`/api/library?${qs}`)); setError("");
+      } catch (e) { setError(e.message); }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [query, component, type, page]);
+
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
+  return (
+    <div>
+      <div className="card">
+        <div className="libbar">
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)}
+            placeholder="Search like the planner does, e.g. sso login error message, or a key like VWO-1271" />
+          <select value={component} onChange={e => setComponent(e.target.value)}>
+            <option value="">All components</option>
+            {data?.components.map(c => <option key={c}>{c}</option>)}
+          </select>
+          <select value={type} onChange={e => setType(e.target.value)}>
+            <option value="">All test types</option>
+            {data?.types.map(c => <option key={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="hint" style={{ marginBottom: 0 }}>
+          The local RAG knowledge base: {data ? data.total_library.toLocaleString() : "..."} existing VWO test cases
+          (chapter 14). A text search uses the same BM25 ranking the pipeline retrieves with, so the top rows here
+          are what a story with these words would be grounded on.
+        </div>
+        {error && <div className="error">{error}</div>}
+      </div>
+
+      {data && (
+        <div className="card">
+          <div className="muted">{data.total.toLocaleString()} match{data.total === 1 ? "" : "es"}
+            {query.trim() && data.rows[0]?.score != null ? ", best first" : ""}</div>
+          <table>
+            <thead><tr><th>Key</th><th>Summary</th><th>Component</th><th>Type</th><th>Priority</th>
+              {data.rows[0]?.score != null && <th>Score</th>}</tr></thead>
+            <tbody>{data.rows.map(r => (
+              <React.Fragment key={r.key}>
+                <tr style={{ cursor: "pointer" }} onClick={() => setOpen(o => ({ ...o, [r.key]: !o[r.key] }))}>
+                  <td><b>{r.key}</b></td><td>{r.summary}</td><td className="muted">{r.component}</td>
+                  <td className="muted">{r.type}</td><td className="muted">{r.priority}</td>
+                  {r.score != null && <td className="muted">{r.score}</td>}
+                </tr>
+                {open[r.key] && (
+                  <tr className="result"><td></td><td colSpan={5}>
+                    <div className="why"><b>Preconditions:</b> {r.preconditions}</div>
+                    <ol className="steps">{r.steps.map((st, i) => <li key={i}>{st.replace(/^\d+\.\s*/, "")}</li>)}</ol>
+                    <div className="why"><b>Expected:</b> {r.expected}</div>
+                    <div style={{ marginTop: 6 }}><span className="tag">{r.browser}</span><span className="tag">{r.device}</span></div>
+                  </td></tr>
+                )}
+              </React.Fragment>
+            ))}</tbody>
+          </table>
+          <div className="pager">
+            <button onClick={() => setPage(p => p - 1)} disabled={page <= 1}>Prev</button>
+            <span>Page {page} of {pages}</span>
+            <button onClick={() => setPage(p => p + 1)} disabled={page >= pages}>Next</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HowItWorks({ go }) {
+  return (
+    <div className="how">
+      <div className="card">
+        <img src="/assets/how-it-works.png"
+          alt="Pipeline: 1 Fetch Jira stories, 2 Retrieve from RAG of 5,000 test cases, 3 Plan with Groq, 4 Review human gate, 5 Execute with DeepSeek and Playwright, 6 Report to Slack and Markdown" />
+      </div>
+      <div className="card">
+        <ol>
+          <li><b>Fetch.</b> Your keys or JQL go to Jira REST v3 (<code>jira_client.py</code>). If Jira is down, a saved
+            copy in <code>fixtures/</code> is used.</li>
+          <li><b>Retrieve.</b> Each story's summary and description are scored with BM25 against the 5,000 existing
+            test cases. The top 5 distinct ones ground the plan. You can browse them in the <span className="keylink"
+            onClick={() => go("library")}>RAG library</span> tab.</li>
+          <li><b>Plan.</b> Groq returns a structured <code>TestPlan</code> (Pydantic, the pattern from file 10). Each case
+            says whether it is automatable and which library cases it reused. All stories plan in parallel with
+            <code>asyncio.gather</code> (file 06).</li>
+          <li><b>Review.</b> Nothing touches a browser until you tick cases and click Run selected. Automatable cases
+            come pre-ticked, and cases needing SSO, passkeys or secrets stay manual.</li>
+          <li><b>Execute.</b> DeepSeek drives Chromium through the Playwright tools (<code>playwright_tools.py</code>), one
+            case at a time because the tools share one browser. Each case closes the browser, even after a crash.</li>
+          <li><b>Report.</b> The verdict is computed in code, then a reporter agent posts it with a dummy
+            <code>slack_post_message</code> MCP tool (<code>reports/slack_outbox.jsonl</code>). Markdown reports land in
+            <code>reports/</code>.</li>
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("pipeline");
+  const [libQuery, setLibQuery] = useState("");
+  const openKey = (key) => { setLibQuery(key); setTab("library"); };
+  return (
+    <div className="wrap">
+      <h1>Multi-Story QA Pipeline</h1>
+      <p className="sub">Jira stories → similar test cases (local RAG) → test plan (Groq) → browser run (DeepSeek + Playwright) → Slack report (dummy MCP).</p>
+      <div className="tabs">
+        <button className={tab === "pipeline" ? "on" : ""} onClick={() => setTab("pipeline")}>Pipeline</button>
+        <button className={tab === "library" ? "on" : ""} onClick={() => setTab("library")}>
+          RAG library <span className="count">existing test cases</span></button>
+        <button className={tab === "how" ? "on" : ""} onClick={() => setTab("how")}>How it works</button>
+      </div>
+      {/* both stay mounted so switching tabs never loses the pipeline state */}
+      <div style={{ display: tab === "pipeline" ? "block" : "none" }}><Pipeline onKey={openKey} /></div>
+      <div style={{ display: tab === "library" ? "block" : "none" }}><Library query={libQuery} setQuery={setLibQuery} /></div>
+      {tab === "how" && <HowItWorks go={setTab} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

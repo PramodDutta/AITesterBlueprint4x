@@ -17,3 +17,7 @@ main.png
 .env
 .venv/
 .pytest_cache/
+
+# chapter 17 executor output
+chapter_17_AI_Agent_LangChain/reports/
+chapter_17_AI_Agent_LangChain/jira_tasks/

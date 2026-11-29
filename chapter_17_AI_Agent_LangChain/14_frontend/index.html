@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jira Test Executor · Playwright + LangChain</title>
+  <!-- Lightweight React: no build step, loaded from a CDN -->
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #fff; --ink: #1d2330; --muted: #667085; --line: #e4e7ec;
+      --accent: #2f5bea; --pass: #12805c; --fail: #c4320a; --warn: #b54708; --idle: #98a2b3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+           background: var(--bg); color: var(--ink); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 22px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 18px; margin-bottom: 18px; }
+    textarea { width: 100%; min-height: 90px; padding: 10px 12px; border: 1px solid var(--line);
+               border-radius: 8px; font: 13px/1.5 ui-monospace, Menlo, monospace; resize: vertical; }
+    textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .hint { color: var(--muted); font-size: 12.5px; margin: 6px 0 14px; }
+    .hint code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px;
+             padding: 8px 14px; font-weight: 600; cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { color: var(--fail); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    label.check { display: flex; gap: 6px; align-items: center; color: var(--muted); margin-left: auto; }
+    .error { background: #fef3f2; border: 1px solid #fecdca; color: var(--fail);
+             padding: 10px 12px; border-radius: 8px; margin-top: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+    .stat b { display: block; font-size: 22px; }
+    .stat span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .bar { height: 6px; background: #eef0f3; border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+    .bar div { height: 100%; background: var(--accent); transition: width .4s; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: #f9fafb; }
+    a { color: var(--accent); text-decoration: none; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .PASSED { background: #e7f6ef; color: var(--pass); }
+    .FAILED, .ERROR { background: #fef3f2; color: var(--fail); }
+    .UNKNOWN { background: #fffaeb; color: var(--warn); }
+    .running { background: #eef4ff; color: var(--accent); }
+    .queued, .SKIPPED { background: #f2f4f7; color: var(--idle); }
+    .detail { background: #fbfcfd; }
+    .detail pre { margin: 0; max-height: 320px; overflow: auto; white-space: pre-wrap;
+                  font: 12px/1.5 ui-monospace, Menlo, monospace; background: #101828; color: #e4e7ec;
+                  padding: 12px; border-radius: 8px; }
+    .detail h4 { margin: 12px 0 6px; font-size: 13px; }
+    .detail img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+    .final { white-space: pre-wrap; background: #fff; border: 1px solid var(--line);
+             border-radius: 8px; padding: 10px 12px; }
+    .muted { color: var(--muted); }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+const DONE = ["PASSED", "FAILED", "UNKNOWN", "ERROR", "SKIPPED"];
+const LABEL = { PASSED: "Passed", FAILED: "Failed", UNKNOWN: "No verdict", ERROR: "Error",
+                SKIPPED: "Skipped", running: "Running", queued: "Queued" };
+
+function Pill({ status }) {
+  return <span className={`pill ${status}`}>{LABEL[status] || status}</span>;
+}
+
+function Stats({ results }) {
+  const count = s => results.filter(r => r.status === s).length;
+  const finished = results.filter(r => DONE.includes(r.status)).length;
+  const pct = results.length ? Math.round((finished / results.length) * 100) : 0;
+  return (
+    <>
+      <div className="stats">
+        <div className="stat"><span>Total</span><b>{results.length}</b></div>
+        <div className="stat"><span>Passed</span><b style={{color:"var(--pass)"}}>{count("PASSED")}</b></div>
+        <div className="stat"><span>Failed</span><b style={{color:"var(--fail)"}}>{count("FAILED")}</b></div>
+        <div className="stat"><span>Error / no verdict</span><b style={{color:"var(--warn)"}}>{count("ERROR") + count("UNKNOWN")}</b></div>
+        <div className="stat"><span>Done</span><b>{finished}/{results.length}</b></div>
+      </div>
+      <div className="bar"><div style={{ width: `${pct}%` }} /></div>
+    </>
+  );
+}
+
+function Detail({ r }) {
+  const logRef = useRef(null);
+  useEffect(() => {  // follow the live log while the ticket runs
+    if (logRef.current && r.status === "running") logRef.current.scrollTop = logRef.current.scrollHeight;
+  }, [r.steps.length, r.status]);
+  return (
+    <tr className="detail"><td colSpan={5}>
+      {r.error && <div className="error">{r.error}</div>}
+      <h4>Agent steps ({r.steps.length})</h4>
+      <pre ref={logRef}>{r.steps.join("\n") || "Waiting for the first step..."}</pre>
+      {r.final_text && <><h4>Agent report</h4><div className="final">{r.final_text}</div></>}
+      {r.screenshot && <><h4>Screenshot</h4>
+        <img src={`/screenshots/${r.screenshot}?t=${r.duration_s}`} alt={`${r.key} screenshot`} /></>}
+    </td></tr>
+  );
+}
+
+function App() {
+  const [input, setInput] = useState("");
+  const [headless, setHeadless] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [state, setState] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState({});
+
+  const running = state?.status === "running";
+
+  // Poll the server once a second while a run is going (and once on load)
+  useEffect(() => {
+    let timer;
+    const tick = async () => {
+      try {
+        const s = await api("/api/status");
+        setState(s);
+        if (s.status === "running") timer = setTimeout(tick, 1000);
+      } catch (e) { setError(e.message); }
+    };
+    tick();
+    return () => clearTimeout(timer);
+  }, [running]);
+
+  // Auto-expand the ticket that is currently running
+  useEffect(() => {
+    const cur = state?.results?.find(r => r.status === "running");
+    if (cur) setOpen(o => (o[cur.key] ? o : { ...o, [cur.key]: true }));
+  }, [state]);
+
+  const act = async (fn) => {
+    setError(""); setBusy(true);
+    try { await fn(); } catch (e) { setError(e.message); } finally { setBusy(false); }
+  };
+
+  const doPreview = () => act(async () => setPreview((await api("/api/preview", { input })).tickets));
+  const doRun = () => act(async () => { setPreview(null); setOpen({}); setState(await api("/api/run", { input, headless })); });
+  const doStop = () => act(async () => setState(await api("/api/stop", {})));
+
+  const results = state?.results || [];
+
+  return (
+    <div className="wrap">
+      <h1>Jira Test Executor</h1>
+      <p className="sub">Fetches test cases from Jira and runs them one by one with the Playwright + LangChain agent.</p>
+
+      <div className="card">
+        <textarea value={input} onChange={e => setInput(e.target.value)} disabled={running}
+          placeholder={"VWO-146, VWO-147\n\nor a JQL query:\nproject = VWO AND labels = e2e ORDER BY key"} />
+        <div className="hint">
+          Enter issue keys or browse URLs (comma or newline separated), or a JQL query
+          such as <code>project = VWO AND status = "To Do"</code>. A JQL query runs at most 50 tickets.
+        </div>
+        <div className="row">
+          <button onClick={doPreview} disabled={busy || running || !input.trim()}>Preview tickets</button>
+          <button className="primary" onClick={doRun} disabled={busy || running || !input.trim()}>
+            {running ? "Running..." : "Run all"}
+          </button>
+          {running && <button className="danger" onClick={doStop} disabled={busy}>Stop after current</button>}
+          <label className="check">
+            <input type="checkbox" checked={headless} onChange={e => setHeadless(e.target.checked)} disabled={running} />
+            Headless browser
+          </label>
+        </div>
+        {error && <div className="error">{error}</div>}
+        {preview && (
+          <table style={{ marginTop: 14 }}>
+            <thead><tr><th>Ticket</th><th>Summary</th></tr></thead>
+            <tbody>{preview.map(t => (
+              <tr key={t.key}><td><a href={t.url} target="_blank">{t.key}</a></td><td>{t.summary}</td></tr>
+            ))}</tbody>
+          </table>
+        )}
+      </div>
+
+      {results.length > 0 && (
+        <div className="card">
+          <div className="row" style={{ marginBottom: 12 }}>
+            <b>Combined report</b>
+            <span className="muted">{state.message}</span>
+            {state.report_md && (
+              <span style={{ marginLeft: "auto" }}>
+                <a href={`/reports/${state.report_md}`} target="_blank">Markdown report</a>
+                {"  ·  "}
+                <a href={`/reports/${state.report_json}`} target="_blank">JSON</a>
+              </span>
+            )}
+          </div>
+          <Stats results={results} />
+          <table>
+            <thead><tr><th>#</th><th>Ticket</th><th>Summary</th><th>Result</th><th>Time</th></tr></thead>
+            <tbody>
+              {results.map((r, i) => (
+                <React.Fragment key={r.key}>
+                  <tr className="clickable" onClick={() => setOpen(o => ({ ...o, [r.key]: !o[r.key] }))}>
+                    <td className="muted">{i + 1}</td>
+                    <td><a href={r.url} target="_blank" onClick={e => e.stopPropagation()}>{r.key}</a></td>
+                    <td>{r.summary}</td>
+                    <td><Pill status={r.status} /></td>
+                    <td className="muted">{r.duration_s != null ? `${r.duration_s}s` : "-"}</td>
+                  </tr>
+                  {open[r.key] && <Detail r={r} />}
+                </React.Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
