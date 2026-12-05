@@ -116,7 +116,8 @@ AI-powered test automation blueprint.
     - [Parallel calls with asyncio.gather](#parallel-calls-with-asynciogather)
     - [Tools and memory: @tool plus a checkpointer](#tools-and-memory-tool-plus-a-checkpointer)
     - [Web tools: search and fetch](#web-tools-search-and-fetch)
-  - [Chapters 18-21: coming next](#chapters-18-21-coming-next)
+  - [Chapter 19: DeepEval Basics](#chapter-19-deepeval-basics)
+  - [Chapter directory](#chapter-directory)
 - [License](#license)
 
 ## Overview
@@ -4893,36 +4894,61 @@ The real `.env` is gitignored.
 - **Q: What does it replace?** A: Hand-written provider SDK calls (`openai`, `groq`, `google-genai`), each with its own request and response shape. LangChain gives one `messages` in, `AIMessage` out contract.
 - **Q: What's the gotcha?** A: Three. `ModuleNotFoundError: No module named 'langchain'` means the package isn't installed, `uv add langchain` fixes it. Each provider is its own package (`langchain-google-genai`, `langchain-groq`, ...), so `create_agent` fails at runtime if the model's package is missing. And the model string needs the provider prefix: `google_genai:gemini-2.5-flash`, not `gemini-2.5-flash`.
 
-### Chapters 18-21: coming next
+### Chapter 19: DeepEval Basics
 
-Chapters 13-17 have landed (above). The other folders are in place, each holding a `.gitkeep`
-until its content lands. After RAG, the course moves to giving LLMs tools (MCP), then the agent frameworks, then measuring whether any
-of it works.
+Start with a greeting you can check character by character. Then try an evaluation where a model judges whether an answer addresses a question.
+
+| Exact match | Answer relevancy |
+|---|---|
+| ![Two matching Hello, World! greetings](chapter_19_DeepEval_Basics/assets/exact-match.webp) | ![A model judge comparing a math question with its answer](chapter_19_DeepEval_Basics/assets/answer-relevancy.webp) |
+| `greet("World")` must return `Hello, World!`. Changing the punctuation takes the score from 1 to 0. [Hello World test](chapter_19_DeepEval_Basics/test_hello_world.py) | A model judges whether the reply `4` addresses the question about 2 + 2. The test requires a relevancy score of at least 0.9. [Answer relevancy test](chapter_19_DeepEval_Basics/test_001_HW_deepeval.py) |
+
+Run the greeting test from the repository root. It uses Python 3.12 and runs without an API key.
+
+```sh
+cd chapter_19_DeepEval_Basics
+uv sync --locked
+uv run deepeval test run test_hello_world.py
+```
+
+To try the model judge, create a chapter-local `.env` from the sample and fill in the settings for your provider. The copy command preserves an existing `.env`. [Environment sample](chapter_19_DeepEval_Basics/.env.example)
+
+```sh
+cp -n .env.example .env
+# Set your judge credentials in .env before running this test.
+uv run deepeval test run test_001_HW_deepeval.py
+```
+
+The installation guide shows how to change the greeting and write a second test. [Chapter 19 setup and exercises](chapter_19_DeepEval_Basics/install.md)
+
+### Chapter directory
 
 ```mermaid
 flowchart LR
     RAG["Ch 10-12<br/>RAG"] --> MCP["Ch 13-14<br/>MCP"]
     MCP --> PY["Ch 15<br/>Python + PyTest"]
     PY --> CR["Ch 16<br/>CrewAI"]
-    CR --> AG["Ch 17-18<br/>LangChain + LangGraph"]
-    AG --> EV["Ch 19-21<br/>LLM evaluation"]
+    CR --> AG["Ch 17<br/>LangChain"]
+    AG --> EV["Ch 18-19<br/>LLM evaluation"]
+    EV --> LG["Ch 20<br/>LangGraph"]
+    LG --> DF["Ch 21<br/>DeepEval Framework"]
 
     classDef src fill:#57606a,stroke:#24292f,color:#fff
     classDef ai fill:#1f6feb,stroke:#0b3d91,color:#fff
     classDef gate fill:#bf8700,stroke:#7a5600,color:#fff
     classDef out fill:#2da44e,stroke:#0f5323,color:#fff
     class RAG src
-    class MCP,AG ai
+    class MCP,AG,LG ai
     class PY gate
-    class CR,EV out
+    class CR,EV,DF out
 ```
 
 | Chapter | Topic | Folder |
 |---|---|---|
-| 18 | AI Agents with LangGraph | `chapter_18_AI_Agent_LangGraph/` |
-| 19 | LLM Evaluation | `chapter_19_LLM_Eval/` |
-| 20 | DeepEval Basics | `chapter_20_DeepEval_Basics/` |
-| 21 | DeepEval Framework | `chapter_21_DeepEval_Framework/` |
+| 18 | LLM Evaluation | [Evaluation notes](chapter_18_LLM_Eval/Notes.md) |
+| 19 | DeepEval Basics | [Chapter exercises](chapter_19_DeepEval_Basics/) |
+| 20 | AI Agents with LangGraph | [Chapter folder](chapter_20_AI_Agent_LangGraph/) |
+| 21 | DeepEval Framework | [Chapter folder](chapter_21_DeepEval_Framework/) |
 
 ## License
 
