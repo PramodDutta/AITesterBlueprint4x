@@ -1,146 +1,69 @@
-# AITester Blueprint 4x
+# AI Tester Blueprint 4x
 
-AI-powered test automation blueprint.
+A practical field guide for QA engineers building and testing systems that use language models.
+
+Start with a login story. What can you assert from its acceptance criteria? Which earlier test already covers it? If an agent opens a browser and says it passed, what would convince you? Those questions connect the prompt templates, Jira workflows, retrieval systems, browser agents and evaluations in this repository.
+
+<a id="chapters"></a>
+<a id="chapter-directory"></a>
 
 ## Contents
 
-- [Overview](#overview)
-- [Chapters](#chapters)
-  - [Chapter 01: LLM Basics](#chapter-01-llm-basics)
-  - [Chapter 02: Prompt Engineering](#chapter-02-prompt-engineering)
-    - [The 54-skill QA prompt suite](#the-54-skill-qa-prompt-suite)
-    - [Install a skill](#install-a-skill)
-  - [Chapter 03: Local Test Case Generator](#chapter-03-local-test-case-generator)
-    - [Features](#features)
-    - [File structure](#file-structure)
-    - [Running the app](#running-the-app)
-    - [Environment variables](#environment-variables)
-    - [Data flow](#data-flow)
-  - [Chapter 04: JobKit AI](#chapter-04-jobkit-ai)
-  - [Chapter 05: Job Tracker AI](#chapter-05-job-tracker-ai)
-    - [Features](#features-1)
-    - [Tech stack](#tech-stack)
-    - [Data model](#data-model)
-    - [Running the app](#running-the-app-1)
-    - [State flow](#state-flow)
-  - [Chapter 06: Branding and LinkedIn Skills](#chapter-06-branding-and-linkedin-skills)
-    - [What it produces](#what-it-produces)
-    - [File structure](#file-structure-1)
-    - [Install the skill](#install-the-skill)
-    - [Pack pipeline](#pack-pipeline)
-    - [Voice spine](#voice-spine)
-    - [Hook ladder](#hook-ladder)
-  - [Chapter 07: AI Agents](#chapter-07-ai-agents)
-    - [The B.L.A.S.T. protocol](#the-blast-protocol)
-    - [A.N.T. 3-layer architecture](#ant-3-layer-architecture)
-    - [Running the agent](#running-the-agent)
-    - [Anti-hallucination design](#anti-hallucination-design)
-    - [Field notes from the build](#field-notes-from-the-build)
-  - [Chapter 08: n8n Agents](#chapter-08-n8n-agents)
-    - [The Jira agent pair (01, 02)](#the-jira-agent-pair-01-02)
-    - [Swapping the brain: local Ollama and Groq (03)](#swapping-the-brain-local-ollama-and-groq-03)
-    - [Bug triage into Google Sheets (04)](#bug-triage-into-google-sheets-04)
-    - [Production bug RCA pipeline (05)](#production-bug-rca-pipeline-05)
-    - [Social media content chain (06)](#social-media-content-chain-06)
-    - [Scheduled post generator with human approval (07)](#scheduled-post-generator-with-human-approval-07)
-    - [Screenshot to bug reporter (08)](#screenshot-to-bug-reporter-08)
-    - [Screenshot to bug reporter UI (09)](#screenshot-to-bug-reporter-ui-09)
-    - [Cross-chapter takeaway](#cross-chapter-takeaway)
-  - [Chapter 09: LangFlow](#chapter-09-langflow)
-    - [The bug triage flows](#the-bug-triage-flows)
-    - [Calling a flow from your own UI](#calling-a-flow-from-your-own-ui)
-  - [Chapter 10: RAG Basics](#chapter-10-rag-basics)
-    - [The five stages](#the-five-stages)
-    - [The step everyone skips](#the-step-everyone-skips)
-    - [Running it two ways](#running-it-two-ways)
-  - [Chapter 11: RAG Implementation](#chapter-11-rag-implementation)
-    - [Two workflows, one lesson](#two-workflows-one-lesson)
-    - [Why one document per row](#why-one-document-per-row)
-  - [Chapter 12: QABuddy, Hybrid RAG for QA](#chapter-12-qabuddy-hybrid-rag-for-qa)
-    - [Five decisions](#five-decisions)
-    - [Hybrid retrieval, measured](#hybrid-retrieval-measured)
-    - [Top-k cannot prove absence](#top-k-cannot-prove-absence)
-  - [Chapter 13: MCP Basics](#chapter-13-mcp-basics)
-    - [Tools, resources and prompts](#tools-resources-and-prompts)
-    - [25+ MCP ideas for QA](#25-mcp-ideas-for-qa)
-  - [Chapter 14: MCP Servers by Vibe Coding](#chapter-14-mcp-servers-by-vibe-coding)
-    - [Data first, then tools](#data-first-then-tools)
-    - [The 21 tools](#the-21-tools)
-    - [Connect from any MCP client](#connect-from-any-mcp-client)
-    - [Sharing it with students over a tunnel](#sharing-it-with-students-over-a-tunnel)
-    - [TestSkill Finder MCP: 100 QA skills for any LLM](#testskill-finder-mcp-100-qa-skills-for-any-llm)
-    - [How skill search works](#how-skill-search-works)
-    - [Files in this chapter](#files-in-this-chapter)
-  - [Chapter 15: Python and PyTest](#chapter-15-python-and-pytest)
-    - [The exercises so far](#the-exercises-so-far)
-    - [Identifier rules](#identifier-rules)
-    - [Literals and comments (ex_03)](#literals-and-comments-ex_03)
-    - [Data types, input and built-ins (ex_04)](#data-types-input-and-built-ins-ex_04)
-    - [Operators (ex_05)](#operators-ex_05)
-    - [Conditions (ex_06)](#conditions-ex_06)
-    - [Match-case (ex_07)](#match-case-ex_07)
-    - [For loops and range() (ex_08)](#for-loops-and-range-ex_08)
-    - [While, break, continue and pass (ex_09)](#while-break-continue-and-pass-ex_09)
-    - [Functions (ex_10)](#functions-ex_10)
-    - [Scope: local, global and nested (ex_11)](#scope-local-global-and-nested-ex_11)
-    - [Decorators (ex_12)](#decorators-ex_12)
-    - [Type conversion (ex_12)](#type-conversion-ex_12)
-    - [Lambda expressions (ex_13)](#lambda-expressions-ex_13)
-    - [Lists (ex_14)](#lists-ex_14)
-    - [Tuples (ex_14)](#tuples-ex_14)
-    - [Sets and frozensets (ex_15)](#sets-and-frozensets-ex_15)
-    - [Map and filter (ex_16)](#map-and-filter-ex_16)
-    - [Dictionaries (ex_17)](#dictionaries-ex_17)
-    - [Classes and objects (ex_18)](#classes-and-objects-ex_18)
-    - [Constructors (ex_18)](#constructors-ex_18)
-    - [Variables in a class (ex_18)](#variables-in-a-class-ex_18)
-    - [Encapsulation (ex_18)](#encapsulation-ex_18)
-    - [Inheritance (ex_18)](#inheritance-ex_18)
-    - [Polymorphism: overloading and overriding (ex_18)](#polymorphism-overloading-and-overriding-ex_18)
-    - [Abstraction (ex_18)](#abstraction-ex_18)
-    - [Static members (ex_18)](#static-members-ex_18)
-    - [Exceptions (ex_18)](#exceptions-ex_18)
-    - [The os module (ex_18)](#the-os-module-ex_18)
-    - [Modules and packages (ex_18)](#modules-and-packages-ex_18)
-    - [PyTest basics (ex_18)](#pytest-basics-ex_18)
-    - [pip vs uv (ex_18)](#pip-vs-uv-ex_18)
-  - [Chapter 16: AI Agents with CrewAI](#chapter-16-ai-agents-with-crewai)
-    - [Agent, Task, Crew](#agent-task-crew)
-    - [The analyst agent, as a script and as a pytest test](#the-analyst-agent-as-a-script-and-as-a-pytest-test)
-    - [Two agents in sequence: research, then write](#two-agents-in-sequence-research-then-write)
-    - [Bug Triage Crew: three agents on real Jira tickets](#bug-triage-crew-three-agents-on-real-jira-tickets)
-  - [Chapter 17: AI Agents with LangChain](#chapter-17-ai-agents-with-langchain)
-    - [One interface, four providers](#one-interface-four-providers)
-    - [create_agent: from a chat model to an agent](#create_agent-from-a-chat-model-to-an-agent)
-    - [Streaming tokens as they arrive](#streaming-tokens-as-they-arrive)
-    - [Parallel calls with asyncio.gather](#parallel-calls-with-asynciogather)
-    - [Tools and memory: @tool plus a checkpointer](#tools-and-memory-tool-plus-a-checkpointer)
-    - [Web tools: search and fetch](#web-tools-search-and-fetch)
-  - [Chapter 19: DeepEval Basics](#chapter-19-deepeval-basics)
-    - [Configure the Groq judge](#configure-the-groq-judge)
-    - [Evaluate a model, a chatbot and a voice agent](#evaluate-a-model-a-chatbot-and-a-voice-agent)
-    - [Read the two scores](#read-the-two-scores)
-  - [Chapter directory](#chapter-directory)
-- [License](#license)
+| Part | Chapters |
+|---|---|
+| **I · From requirements to useful artifacts** | [01 · LLM Basics](#chapter-01-llm-basics) · [02 · Prompt Engineering](#chapter-02-prompt-engineering) · [03 · Local Test Case Generator](#chapter-03-local-test-case-generator) · [04 · JobKit AI](#chapter-04-jobkit-ai) · [05 · Job Tracker AI](#chapter-05-job-tracker-ai) · [06 · Branding and LinkedIn Skills](#chapter-06-branding-and-linkedin-skills) |
+| **II · Workflow automation** | [07 · AI Agents](#chapter-07-ai-agents) · [08 · n8n Agents](#chapter-08-n8n-agents) · [09 · LangFlow](#chapter-09-langflow) |
+| **III · Retrieval and tool access** | [10 · RAG Basics](#chapter-10-rag-basics) · [11 · RAG Implementation](#chapter-11-rag-implementation) · [12 · QABuddy, Hybrid RAG for QA](#chapter-12-qabuddy-hybrid-rag-for-qa) · [13 · MCP Basics](#chapter-13-mcp-basics) · [14 · MCP Servers by Vibe Coding](#chapter-14-mcp-servers-by-vibe-coding) |
+| **IV · Python and browser agents** | [15 · Python and PyTest](#chapter-15-python-and-pytest) · [16 · AI Agents with CrewAI](#chapter-16-ai-agents-with-crewai) · [17 · AI Agents with LangChain](#chapter-17-ai-agents-with-langchain) |
+| **V · Evaluation and next steps** | [18 · Why Evaluate LLMs?](#chapter-18-why-evaluate-llms) · [19 · DeepEval Basics](#chapter-19-deepeval-basics) · [20 · AI Agents with LangGraph](#chapter-20-ai-agents-with-langgraph) · [21 · DeepEval Framework](#chapter-21-deepeval-framework) |
 
-## Overview
+[How to use the book](#how-to-use-the-book) · [Glossary](#glossary) · [Supporting projects and field notes](#supporting-projects-and-field-notes) · [License](#license)
 
-AITester Blueprint 4x Where we will learn about a lot of things related to:
-- AI Agent
-- MCPs
-- RAG
-- LLM evaluations
-- Langchain
-- Langflow
-- ATAN
-- and many more things which will make us the AI-powered tester
+<a id="overview"></a>
 
-## Chapters
+## How to use the book
+
+Read the illustrated lesson in each chapter, try the question or exercise, then open its lab notes for code, diagrams and setup. Paths in links start at the repository root. Run shell commands from the directory named in the example.
+
+| If you want to… | Start here | What you can check |
+|---|---|---|
+| Do a first exercise without accounts | [Python comparisons](#chapter-15-python-and-pytest), then [DeepEval Exact Match](#chapter-19-deepeval-basics) | Predict an output, run it, and inspect a failing assertion or score. |
+| Build from an issue tracker | [Ticket readiness](#chapter-07-ai-agents), then [n8n](#chapter-08-n8n-agents) or [Langflow](#chapter-09-langflow) | Follow an issue key from the input through to the evidence in the result. |
+| Investigate an unsupported answer | [RAG Explorer](#chapter-10-rag-basics), then [QABuddy](#chapter-12-qabuddy-hybrid-rag-for-qa) | Inspect the retrieved passages before changing the generation prompt. |
+| Evaluate an assistant someone else built | [LLM evaluation](#chapter-18-why-evaluate-llms), then [the chatbot and voice exercises](#evaluate-a-model-a-chatbot-and-a-voice-agent) | Score an observed reply against independently supplied context. |
+
+**Choose the environment for the exercise.** The root Python project uses Python 3.13 or newer and `uv`. Chapter 19 has its own Python 3.12 setup and lockfile. Streamlit applications list their dependencies in their chapter, Java examples use Maven, and the front ends have their own Node manifests. A fixture, a recorded demo and a live provider call have different setup requirements. Each chapter identifies the path it uses. [Root project](pyproject.toml) · [DeepEval setup](chapter_19_DeepEval_Basics/install.md)
+
+**First experiment.** From the root, run this with Python 3. The script asks for three integers and prints `12`. Repeat it with a tie for the maximum. Before reading the implementation, write down one example that would distinguish comparing numbers from comparing strings. [Exercise 46](chapter_15_Python_PyTest/ex_06_Conditions/46.py)
+
+```sh
+printf '10\n12\n11\n' | python3 chapter_15_Python_PyTest/ex_06_Conditions/46.py
+```
+
+## Part I · From requirements to useful artifacts
+
+Begin with a login requirement. Decide what the evidence supports, specify the output you need, then carry those habits into a test generator, a résumé, a job tracker and a writing skill.
 
 ### Chapter 01: LLM Basics
-Foundation concepts of Large Language Models and AI fundamentals.
+
+![A question is checked against available evidence and missing observations.](docs/book/images/chapter-01.webp)
+
+A tester asks a model to write cases for a login form. It returns a plausible case that locks the account after three attempts. Where did *three* come from? A language model can continue a familiar pattern even when the requirement gives no number. That makes the expected result impossible to defend in a review.
+
+Give the model a short requirement such as “An invalid password displays an error.” Ask for its verified facts, unknowns, proposed test and self-check. You can justify attempting an invalid password and observing an error. The exact message, retry limit and lockout duration remain open questions. That separation is the first skill this book builds on. [Chapter 01 verification rules](chapter_01_LLM_BASICS/ANTI-HALLUCINATION.rules.md)
+
+**Try it on paper.** Add “after three consecutive failures” to the requirement. Identify which assertion you can now write and which details still need an answer.
 
 ### Chapter 02: Prompt Engineering
+
+![A login requirement becomes a structured prompt and test cases.](docs/book/images/chapter-02.webp)
+
+“Write Selenium code for a Salesforce login” leaves the model to choose the language, structure and success condition. RICE-POT makes those decisions reviewable. Its seven fields are role, instructions, context, expected result, parameters, output and tone. Fill in the expected result before choosing the output format. A neatly formatted script can still assert the wrong behavior. [Original task](chapter_02_Prompt_Eng/00_Task1.md) · [Prompt template](chapter_02_Prompt_Eng/01_RICE_POT_Template.md)
+
+**Follow one requirement into code.** Compare the valid and invalid login tests. Find the action shared by both in the page object, then find the different observation each test makes. For a different job, such as reviewing a Jira story, choose a skill from the catalog by the artifact you want back. [Selenium example](chapter_02_Prompt_Eng/RICE_POT_SeleniumAdvanceFramework/) · [54-skill catalog](chapter_02_Prompt_Eng/prompt_templates/README.md)
+
+<details>
+<summary>Prompt suite, skill catalog and installation</summary>
 
 RICE-POT template framework for structured prompt engineering, a Salesforce Selenium test
 framework built with the Page Object Model pattern, and a
@@ -327,7 +250,18 @@ cp -R "$skill_source" "$skill_destination"
 Then invoke it by name, such as `$api-contract-validator`. The 18 new skills also ship an
 `agents/openai.yaml` so Codex picks up their metadata.
 
+</details>
+
 ### Chapter 03: Local Test Case Generator
+
+![A Jira issue goes through the generator to produce test case rows.](docs/book/images/chapter-03.webp)
+
+The input to the Streamlit app is a **Jira key**. The app fetches the ticket, combines its description and acceptance criteria, fills a template and asks for a table with six columns. This gives you two places to investigate a bad case. Was the requirement missing when the prompt was assembled, or did the model add something unsupported after receiving it? [App and prompt assembly](chapter_03_Local_TC_Generator/src/app.py) · [Generation template](chapter_03_Local_TC_Generator/templates/testcase_creator.md)
+
+**Trace one row.** Pick its expected result and point to the ticket sentence that supports it. Then inspect the provider selection. A run configured to try Ollama first can fall back to Groq, so the provider used matters when comparing two outputs. [LLM client](chapter_03_Local_TC_Generator/src/llm_client.py)
+
+<details>
+<summary>Streamlit implementation, settings and data flow</summary>
 
 A two-screen Streamlit application that generates test cases from Jira tickets using a local LLM with cloud fallback.
 
@@ -353,14 +287,13 @@ chapter_03_Local_TC_Generator/
 │   ├── jira_client.py         # Jira REST API wrapper
 │   ├── llm_client.py          # Ollama + Groq orchestrator with fallback
 │   ├── requirements.txt       # Python dependencies
+│   ├── Finetune_Prompt.md     # Original design prompt
+│   ├── Prompt.md              # Project requirements
+│   ├── plan.md                # Implementation plan
 │   ├── .env                   # Credentials (git-ignored)
 │   └── config.json            # Runtime settings (git-ignored)
-├── templates/
-│   └── testcase_creator.md    # Test case generation template
-└── src/
-    ├── Finetune_Prompt.md     # Original design prompt
-    ├── Prompt.md              # Project requirements
-    └── plan.md                # Implementation plan
+└── templates/
+    └── testcase_creator.md    # Test case generation template
 ```
 
 #### Running the app
@@ -394,7 +327,18 @@ User types "create test cases for JIRA-102"
   -> Test cases rendered as a formatted markdown table in chat
 ```
 
+</details>
+
 ### Chapter 04: JobKit AI
+
+![A job description and existing experience inform a tailored résumé.](docs/book/images/chapter-04.webp)
+
+A job description describes what an employer wants. A résumé is a claim about work someone has actually done. This exercise puts a structured specification between the two. The writer can change the order of existing evidence, flag an unverified claim, and render a Word document after review. That intermediate file makes the editorial decisions inspectable. [Tailoring skill and writing rules](chapter_04_JobKitAI/resume-helper/resume-tailor/)
+
+**Compare the two outputs.** Open the Accenture and Mouser specifications beside the rendered résumés. Pick one skill emphasized for a particular role. Which part of the candidate's history supports it, and how did its placement change? [Structured specifications](chapter_04_JobKitAI/output/.specs/) · [Word examples](chapter_04_JobKitAI/output/)
+
+<details>
+<summary>Résumé specifications and rendering</summary>
 
 A resume tailoring toolkit that turns raw LinkedIn job exports into tailored,
 per-role resumes. The `resume-tailor` skill reads a job description, produces a
@@ -427,7 +371,18 @@ flowchart LR
 The repo ships two worked examples: specs and rendered docx files for an
 Accenture Test Automation Lead and a Mouser Electronics Software QA Team Lead.
 
+</details>
+
 ### Chapter 05: Job Tracker AI
+
+![An application card moves on a board backed by IndexedDB.](docs/book/images/chapter-05.webp)
+
+After tailoring a résumé, track what happened to the application. Here the interesting behavior is persistence. Moving a card updates its status in a browser database. The card's identifier ties the record before the move to the one you see after a reload. [Board implementation](chapter_05_JobTrackerAI/src/App.jsx) · [IndexedDB storage](chapter_05_JobTrackerAI/src/db.js)
+
+**Try a state transition.** Create a fictional application, move it to another column and reload the same browser profile. Look for one card with the new status. That single check exercises the UI, the write operation and the next read. The storage module also shows why an import replaces records inside a transaction.
+
+<details>
+<summary>Data model, state transitions and setup</summary>
 
 A local-first kanban board for tracking job applications. Six columns from
 Wishlist to Rejected, drag-and-drop between stages, all data stored in the
@@ -513,7 +468,18 @@ flowchart LR
 - **Q: What does it replace?** A: The spreadsheet. Status changes become a drag instead of a cell edit, and search plus metrics come free.
 - **Q: What's the gotcha?** A: Data lives only in that browser's IndexedDB. Use Export before clearing site data or switching machines; import replaces everything.
 
+</details>
+
 ### Chapter 06: Branding and LinkedIn Skills
+
+![A source idea becomes an article, a post and two image briefs.](docs/book/images/chapter-06.webp)
+
+A reusable writing skill has a testable contract. Here one seed produces four deliverables for two audiences. A long article has room for a worked example, while a LinkedIn post needs to make the same point in a shorter space. The two image briefs describe what an illustrator should show. [Chapter guide](chapter_06_Branding_LinkedinSkills/README.md)
+
+**Review a pack.** Start with the seed in the worked example. Trace one factual claim through the article and the post. Check each output against the deliverable specifications, including the image briefs. This is the same distinction you used in Chapter 02 between satisfying a requested format and preserving the meaning of the input. [Worked example](chapter_06_Branding_LinkedinSkills/content-repurpose-pack/references/worked-example.md) · [Deliverable specifications](chapter_06_Branding_LinkedinSkills/content-repurpose-pack/references/deliverable-specs.md)
+
+<details>
+<summary>Content formats, voice guide and hook examples</summary>
 
 A Claude/Codex skill that turns any content seed into a publish-ready pack in
 The Testing Academy voice. Drop in a title, rough bullets, a screenshot, a URL,
@@ -707,7 +673,24 @@ flowchart TB
 - **Q: What does it replace?** A: Re-prompting from scratch for length, banned phrases, first-comment splits, and image specs.
 - **Q: What's the gotcha?** A: A pack with no receipt is the biggest quality drop. Supply a real story, or accept a composite flagged for anonymization. No em dashes, anywhere.
 
+</details>
+
+[Back to contents](#contents)
+
+## Part II · Workflow automation
+
+The next three projects all use tickets. Compare who chooses the next step, where a model call occurs and which step reads or writes to an external system.
+
 ### Chapter 07: AI Agents
+
+![Ticket readiness leads to either a plan or questions for the author.](docs/book/images/chapter-07.webp)
+
+Before asking a model for a formal plan, decide whether there is enough evidence to plan from. The two synthetic tickets make that decision visible. BOOK-214 includes acceptance criteria and rich Jira content. BOOK-999 has a short description and no acceptance criteria. A useful outcome for the second ticket is a list of gaps the author can fill. [Fixture descriptions](chapter_07_AI_Agents/Test-Plan-Agent-Blast/fixtures/README.md)
+
+**Trace the decision.** Follow the normalized ticket through readiness, plan generation and rendering. The model supplies structured plan content. Python owns the checks and rendering, which lets the fixture tests exercise both paths offline. From the project folder, run `python tests/test_pipeline.py`. [Pipeline and setup](chapter_07_AI_Agents/Test-Plan-Agent-Blast/README.md) · [Offline checks](chapter_07_AI_Agents/Test-Plan-Agent-Blast/tests/test_pipeline.py)
+
+<details>
+<summary>Architecture, readiness gates and CLI</summary>
 
 A **Test Plan Agent**: give it a Jira ID, get back a formal 14-section test plan
 where every claim traces to a real field on the ticket. Built with the
@@ -866,7 +849,18 @@ Three findings that only surfaced by running it against a live Jira and a live m
 | **Groq counts `max_tokens` against the TPM limit** | The reservation is billed, not the completion. A 2,669-token prompt with `max_tokens: 8000` reads as 10,669 against an 8,000 cap. Check the reservation before slimming the payload. |
 | **`config.json` silently shadowed `.env`** | Saving credentials in the UI wrote them to `config.json`, which outranks `.env`, so later edits to `.env` were ignored with no indication. Settings now shows the source of every value. |
 
+</details>
+
 ### Chapter 08: n8n Agents
+
+![An automation workflow turns screenshot evidence into a Jira issue.](docs/book/images/chapter-08.webp)
+
+Read an n8n workflow from its trigger to its last observable action. In the Jira pair, fetching a ticket and creating one look similar on the canvas, but the second operation writes a record. Later flows add triage, a spreadsheet, root-cause reporting, social content and approval. An arrow tells you where data goes. Opening the node tells you what that step can do with it. [Nine workflow exports](chapter_08_n8n/Agents/) · [n8n workflow documentation](https://docs.n8n.io/workflows/)
+
+**Walk through the screenshot reporter.** Follow an uploaded image from the browser to the webhook, through report drafting, into the Jira attachment, then back to the UI. Identify the first node that changes Jira and the field that lets the UI open the resulting issue. The standalone front end lives at the repository root. [UI request and response contract](ui_screenshotbugAIAgent/README.md)
+
+<details>
+<summary>All nine workflows, prompts and the screenshot UI</summary>
 
 Nine n8n workflows plus the prompt files that drive them. The chapter walks the same
 Jira-agent idea from chapter 07 across a visual low-code canvas, then pushes past it
@@ -1274,7 +1268,7 @@ and a real UI in front of it.
 The front end lives in [`ui_screenshotbugAIAgent/`](ui_screenshotbugAIAgent/) (Vite + React
 + Tailwind) and is deployed on Vercel. A real run, end to end:
 
-![The UI after filing VWO-125 from a live login error](chapter_08_n8n/Agents/screenshot-bug-reporter-live-run.png)
+![The UI after filing VWO-125 from a live login error](docs/book/images/lab-08-screenshot-bug-reporter-live-run.webp)
 
 Note what the model read off that screenshot: the exact banner text, the email in the input
 (`opg73@singleuseemail.site`), the empty password field, the unchecked reCAPTCHA. That is
@@ -1352,7 +1346,18 @@ Workflows 01-04 and 06 are **agentic**: the model chooses which tool to call. Wo
 B.L.A.S.T. agent. The chapter is arranged so you feel the difference: agentic is faster to build and
 easier to demo, deterministic is what survives contact with a template your team signs off on.
 
+</details>
+
 ### Chapter 09: LangFlow
+
+![A ticket key enters a Langflow graph and comes back as a triage report.](docs/book/images/chapter-09.webp)
+
+A flow can return a convincing triage report even if it fetched the wrong ticket. Read the four numbered exports in order. The first connects chat to Groq. The second applies a triage prompt to chat input. The third fetches a fixed Jira issue. The fourth accepts a ticket key from the UI and inserts it into the request URL. The separate custom-component export is a further example in the same folder. [Flow exports](chapter_09_LangFlow/AIAgents/) · [Langflow flow concepts](https://docs.langflow.org/concepts-flows)
+
+**Check the boundary.** In the fourth example, follow `input_value` from the HTTP request to the ChatInput node. Check the fetched issue key before reading the model's prose. This catches a class of failures that an HTTP 200 alone cannot reveal. [UI integration notes](chapter_09_LangFlow/ui_bugtriage/README.md)
+
+<details>
+<summary>Node graphs, HTTP payloads and proxy configuration</summary>
 
 **Concept:** LangFlow is a visual low-code canvas for building AI pipelines, similar to
 n8n but purpose-built for LLM workflows. Drag nodes onto a canvas, connect them, and
@@ -1395,12 +1400,12 @@ langflow run          # opens http://localhost:7860
 
 #### The bug triage flows
 
-Four flows, each a step further than the last. All four fetch a Jira issue over REST,
-parse it, and hand it to DeepSeek with a triage prompt.
+The four numbered flows introduce chat, prompt-based triage, a fixed Jira request and a UI-driven request in sequence.
 
 | Flow | Ticket source | Callable from a UI? |
 |---|---|---|
 | `01_LangFlow_Simple_HelloWorld` | none, ChatInput to GroqModel | the hello-world |
+| `002_AI4X_002_..._Agent` | ChatInput passed to the triage prompt | chat input |
 | `03_AI4X_003_..._Agentic` | **hardcoded** `VWO-49` in the URL | no, input is ignored |
 | `004_AI4X_004_..._Via_UI` | **ChatInput** feeds `{issue_key}` into the URL | yes |
 
@@ -1470,7 +1475,24 @@ flowchart LR
 > public tunnel means anyone holding the API key can read your Jira through it. The flow
 > JSONs in this repo ship that header redacted to a placeholder.
 
+</details>
+
+[Back to contents](#contents)
+
+## Part III · Retrieval and tool access
+
+A model needs a way to find relevant facts and a way to request operations. Build retrieval from a single PDF up to a multi-source corpus, then expose a test catalog and a skill library through MCP.
+
 ### Chapter 10: RAG Basics
+
+![Document chunks are ranked before an answer is written.](docs/book/images/chapter-10.webp)
+
+Retrieval-augmented generation (RAG) gives a model selected passages to answer from. RAG Explorer lets you stop before generation. Start with its VWO requirements PDF. Inspect how extraction affects the text, where the chunk boundaries fall, and which three passages a search returns. Only then open Chat and read the prompt containing those passages. [Explorer walkthrough](chapter_10_RAG_Basics/01_RAG_Explorer/README.md)
+
+**Change one variable.** Keep the question fixed, change chunk size or overlap and re-ingest in the local version. Compare which passage contains the complete requirement. If the needed sentence is absent from the top results, changing the answer prompt alone cannot put that sentence into the evidence. [Server implementation](chapter_10_RAG_Basics/01_RAG_Explorer/server/app.py)
+
+<details>
+<summary>The five stages, local stack and demo</summary>
 
 **Concept:** RAG (Retrieval Augmented Generation) is how you get an LLM to answer from
 *your* documents instead of its training data: split the document into chunks, turn each
@@ -1492,7 +1514,7 @@ cd chapter_10_RAG_Basics/01_RAG_Explorer
 ./run.sh            # http://localhost:5190
 ```
 
-![RAG Explorer](chapter_10_RAG_Basics/01_RAG_Explorer/docs/01-ingest.png)
+![RAG Explorer](docs/book/images/lab-10-01-ingest.webp)
 
 #### The five stages
 
@@ -1574,7 +1596,18 @@ hosted build bakes the chunk vectors at build time and embeds the query client-s
 > That comes from one line in the system prompt in `server/app.py`, not from the model
 > being careful. Delete the line and it will happily make something up.
 
+</details>
+
 ### Chapter 11: RAG Implementation
+
+![Each test case row remains one retrievable document.](docs/book/images/chapter-11.webp)
+
+A paragraph can be split at a sentence boundary. A test case needs its preconditions, steps and expected result together. The n8n pair lets you compare character-based splitting with one document per CSV row. Choose a case ID and check whether a retrieved passage still contains the expected result for that same ID. [100-case corpus](chapter_11_RAG_Implementation/00_NAIVE_RAG/data/) · [Side-by-side workflow exports](chapter_11_RAG_Implementation/00_NAIVE_RAG/n8n/)
+
+**Follow the Langflow variants.** The naive export pairs ingestion and search with Astra DB. The advanced export adds a Cohere reranker to reorder candidates before the answer is generated. A reranker can promote a relevant candidate only if retrieval included it. Inspect the candidate list before judging whether the final response improved. The other exports include Chroma, revised chunking and a separate 500-case CSV. [Naive flow](chapter_11_RAG_Implementation/00_NAIVE_RAG/langflow/) · [Advanced flow](chapter_11_RAG_Implementation/01_ADVANCE_RAG/) · [Alternate and fixed flows](chapter_11_RAG_Implementation/LangFlow/)
+
+<details>
+<summary>CSV ingestion, metadata and retrieval examples</summary>
 
 **Concept:** naive RAG built on hosted infrastructure instead of local parts: a CSV of
 100 Jira test cases goes into a **Pinecone** index through OpenAI embeddings, and an n8n
@@ -1593,9 +1626,7 @@ chapter_11_RAG_Implementation/00_NAIVE_RAG/
     └── 01_Naive_RAG - Complete Test Cases.json     # 20 nodes: one document per row
 ```
 
-The corpus is evenly spread across six categories at 10 cases each (Authentication, Email
-validation, Password and boundaries, Navigation and usability, Password recovery, Sessions
-and Remember me), 56 negative scenarios to 44 positive.
+The CSV contains 100 cases across ten categories, ten per category. For example, email validation and password recovery each have their own rows and expected results.
 
 Stack: Pinecone index `airagnew`, namespace `wingify-login-v2`, embeddings from
 `text-embedding-3-large`, answers from `gpt-5-mini`.
@@ -1675,7 +1706,18 @@ same vocabulary.
 > in every editor. Both workflows handle it, `Extract CSV Rows` with `enableBOM: true` and
 > the Code node with `replace(/^﻿/, '')`. In Python it is `encoding="utf-8-sig"`.
 
+</details>
+
 ### Chapter 12: QABuddy, Hybrid RAG for QA
+
+![Keyword and vector search converge on ranked evidence.](docs/book/images/chapter-12.webp)
+
+A ticket ID, a stack-trace fragment and a natural-language description can refer to the same incident. Keyword ranking helps preserve exact identifiers. Dense retrieval finds passages expressed in different words. QABuddy combines those rankings, reranks candidates, and attaches source references to the answer. [QABuddy architecture and evaluation](chapter_12_RAG_QA_BuddyAI/README.md) · [Qdrant hybrid queries](https://qdrant.tech/documentation/concepts/hybrid-queries/)
+
+**Investigate a failed login.** Start with the sample CI login ticket, then look for corroboration in the Jenkins logs. Follow the retrieval trace to see whether each source was available to the generator. An empty top-k result tells you which passages were returned. To establish that a test does not exist, check the relevant catalog directly. [Sample ticket](chapter_12_RAG_QA_BuddyAI/data/01_JIRA_Tickets/QAB-101_CI_login_IP_block.md) · [Logs](chapter_12_RAG_QA_BuddyAI/data/06_Jenkins_Logs/) · [Golden questions](chapter_12_RAG_QA_BuddyAI/eval/golden.yaml)
+
+<details>
+<summary>Search design, evaluation results and deployment</summary>
 
 **Concept:** QABuddy.ai is a self-hosted RAG over everything a QA team owns: the Selenium
 and Playwright frameworks, 500 test cases, Jira bugs, the PRD, meeting notes, Lucid charts
@@ -1699,7 +1741,7 @@ cd AITesterBlueprint4x/chapter_12_RAG_QA_BuddyAI
 The two framework repos are git submodules; `run.sh` fetches them if you cloned without
 `--recurse-submodules`.
 
-![QABuddy answering an RCA question with citations](chapter_12_RAG_QA_BuddyAI/docs/rca-answer.png)
+![QABuddy answering an RCA question with citations](docs/book/images/lab-12-rca-answer.webp)
 
 #### Five decisions
 
@@ -1775,7 +1817,7 @@ Every retriever finds the answer somewhere in the top 6; they differ in how high
 it. "Is testLoginPositiveVWO flaky?" puts ticket QAB-102 at **#31 by meaning but #2 by
 keyword**: a method name is a string, not a concept.
 
-![Retrieval trace: dense, BM25, RRF and rerank for every candidate](chapter_12_RAG_QA_BuddyAI/docs/retrieval-trace.png)
+![Retrieval trace: dense, BM25, RRF and rerank for every candidate](docs/book/images/lab-12-retrieval-trace.webp)
 
 #### Top-k cannot prove absence
 
@@ -1803,7 +1845,18 @@ What is left: [`Todo_List.md`](chapter_12_RAG_QA_BuddyAI/Todo_List.md) is the ph
 [`PENDING_TASKS.md`](chapter_12_RAG_QA_BuddyAI/PENDING_TASKS.md) breaks the open work into 24
 prioritised tasks, each with a "done when".
 
+</details>
+
 ### Chapter 13: MCP Basics
+
+![An MCP client discovers tools, resources and prompts on a server.](docs/book/images/chapter-13.webp)
+
+Suppose an assistant needs the highest-priority login tests. How does it discover the operation, know which inputs are valid and obtain the records? The Model Context Protocol gives the host a client connection to a server that advertises its capabilities. A **tool** performs an operation, a **resource** exposes readable context, and a **prompt** provides a reusable interaction template. [Course notes](chapter_13_MCP_Basics/MCP_Inspector.md) · [MCP server concepts](https://modelcontextprotocol.io/docs/learn/server-concepts)
+
+**Inspect before invoking.** For a catalog search, identify the tool's name, input schema and returned fields. Then identify which catalog material could instead be read by URI. These choices become two working servers in the next chapter.
+
+<details>
+<summary>Protocol roles and QA use cases</summary>
 
 **Concept:** MCP (Model Context Protocol) is an open standard that connects AI applications
 (Claude Code, Codex, Cursor, Windsurf, Kiro) to external systems (Jira, Slack, Playwright,
@@ -1878,14 +1931,25 @@ Chapter 14 builds two of them.
 - **Q: Should my feature be a tool, a resource or a prompt?** A: A tool if it does something, a resource if it only provides context to read, a prompt if it is a recipe a person starts on purpose.
 - **Q: What's the gotcha?** A: The model chooses tools by reading their names and descriptions. Vague or overlapping tools make it pick the wrong one, so tool design matters as much as the code behind it.
 
+</details>
+
 ### Chapter 14: MCP Servers by Vibe Coding
+
+![Two MCP servers expose test cases and QA skills to a client.](docs/book/images/chapter-14.webp)
+
+The two servers answer different questions. “Which Heatmaps tests should I run first?” targets the TestCreator catalog of 5,000 cases. “Which skill helps me design a test?” targets TestSkill Finder's library of 100 skills. Even a well-formed request produces the wrong *kind* of result if the client picks the wrong catalog. [TestCreator tools](chapter_14_MCP_Create_VIBE/testcase-creator-mcp/README.md) · [TestSkill Finder tools](chapter_14_MCP_Create_VIBE/testskill-finder-mcp/README.md)
+
+**Check one ranked answer.** Pick a module, request its top tests and inspect how the ranking code orders two of them. Then trace a skill query through the separate search implementation. You can test both retrieval decisions against known records before involving an assistant. [Test ranking](chapter_14_MCP_Create_VIBE/testcase-creator-mcp/src/tc_mcp/ranking.py) · [Skill search](chapter_14_MCP_Create_VIBE/testskill-finder-mcp/src/tsf_mcp/search.py)
+
+<details>
+<summary>Server tools, resources, search and client setup</summary>
 
 This chapter builds two MCP servers by talking to Claude Code, from first prompt to pushed code:
 **TestCreator MCP** turns a 5,000-row test case CSV into 21 tools, and **TestSkill Finder MCP**
 lets any LLM search and use a library of 100 QA agent skills. Every prompt is in
 [`02_prompt.md`](chapter_14_MCP_Create_VIBE/02_prompt.md).
 
-![TestCreator MCP: 5,000 test cases, 21 tools, top tests, smoke suites and Gherkin](chapter_14_MCP_Create_VIBE/assets/testcase-creator-hero.png)
+![TestCreator MCP: 5,000 test cases, 21 tools, top tests, smoke suites and Gherkin](docs/book/images/lab-14-testcase-creator-hero.webp)
 
 **Concept:** TestCreator MCP (TC MCP) is an MCP server, built with FastMCP 4.1, that turns a
 5,000-row VWO test case CSV into 21 tools any MCP client can call. You can find tests by
@@ -2031,7 +2095,7 @@ shows browsers a "how to connect" page. Stopping the tunnel takes the URL offlin
 
 #### TestSkill Finder MCP: 100 QA skills for any LLM
 
-![TestSkill Finder MCP: 100 QA skills, find the right skill, use it from any LLM](chapter_14_MCP_Create_VIBE/assets/testskill-finder-hero.png)
+![TestSkill Finder MCP: 100 QA skills, find the right skill, use it from any LLM](docs/book/images/lab-14-testskill-finder-hero.webp)
 
 **Concept:** TestSkill Finder MCP serves a folder of 100 agent skills (each a `SKILL.md` with
 YAML frontmatter and instructions) to any MCP client. It searches them by keyword or by a
@@ -2055,7 +2119,7 @@ npx @modelcontextprotocol/inspector --transport http --server-url http://127.0.0
 - **64 were added** in the same format: 18 more STLC skills, plus packs for Cypress (8), API (6), performance (6), security (6), LLM evaluation (7), AI agents (5), MCP (5) and automation (3).
 - The full list is in [`CATALOG.md`](chapter_14_MCP_Create_VIBE/testskill-finder-mcp/skills/CATALOG.md).
 
-![STLC Skill Map: the 7 phases the lifecycle skills follow](chapter_14_MCP_Create_VIBE/assets/stlc-skill-map.png)
+![STLC Skill Map: the 7 phases the lifecycle skills follow](docs/book/images/lab-14-stlc-skill-map.webp)
 
 ```mermaid
 flowchart LR
@@ -2150,7 +2214,26 @@ above are pinned in tests, so a change to the scoring that breaks them fails the
 | [`assets/`](chapter_14_MCP_Create_VIBE/assets/) | Three hand-drawn images rendered with Codex, with the briefs used to render them |
 | [`learnings/2026-10-10-skill-library-mcp.md`](learnings/2026-10-10-skill-library-mcp.md) | How the skill finder was built: parallel writers, golden queries, sync safety |
 
+</details>
+
+[Back to contents](#contents)
+
+## Part IV · Python and browser agents
+
+Move from an assertion you can check by hand to a multi-agent browser run. At each step, keep the evidence needed to review a verdict.
+
 ### Chapter 15: Python and PyTest
+
+![A Python function produces a value that an assertion checks.](docs/book/images/chapter-15.webp)
+
+Start with a question whose answer you can predict. Exercise 46 reads three strings, converts them to integers, branches on comparisons and prints the largest number. Try 10, 12 and 11. Then try two equal maxima and inspect the use of `>=`. You have just designed a normal case and a boundary case for a small program. [Find the maximum](chapter_15_Python_PyTest/ex_06_Conditions/46.py)
+
+**Turn a prediction into a test.** Follow the numbered labs below from values and loops through functions, collections, classes, exceptions and packages. In the final pytest lab, `test_179.py` deliberately includes two passing comparisons and one failing comparison. Read the failing line and the values pytest reports. That distinction between an observed value and an expected one returns in the evaluation chapters. [Pytest exercise](chapter_15_Python_PyTest/ex_18_OOPs_Python/12_PyTest/test_179.py) · [How pytest reports assertions](https://docs.pytest.org/en/stable/how-to/assert.html)
+
+<details>
+<summary>Numbered Python labs, code examples and pytest exercises</summary>
+
+Jump to the [exercise map](#the-exercises-so-far), [conditions](#conditions-ex_06), [functions](#functions-ex_10), [collections](#lists-ex_14), [classes](#classes-and-objects-ex_18), [exceptions](#exceptions-ex_18) or [pytest](#pytest-basics-ex_18).
 
 **Concept:** Python foundations for testers, as small numbered scripts you run one by one:
 printing, comments, keywords, identifiers, literals, variables, data types, user input,
@@ -4037,7 +4120,7 @@ ExcelReader.readExcelFile()     # Reading from Excel
 
 #### Exceptions (ex_18)
 
-![Python Exceptions: try, except, no error, finally always runs, raise your own exception](chapter_15_Python_PyTest/assets/python-exceptions.png)
+![Python Exceptions: try, except, no error, finally always runs, raise your own exception](docs/book/images/lab-15-python-exceptions.webp)
 
 **Concept:** an exception is the error Python raises when a line can't run (`10/0`, `int("a")`,
 `1 + "1"`). `try`/`except` catches it so the program carries on, `finally` runs whether or not
@@ -4115,7 +4198,7 @@ python3 09_Exceptions/173_FIO.py                            # prints test.json
 
 #### The os module (ex_18)
 
-![Python os Module: folders, files, paths, environment and system around import os](chapter_15_Python_PyTest/assets/python-os-module.png)
+![Python os Module: folders, files, paths, environment and system around import os](docs/book/images/lab-15-python-os-module.webp)
 
 **Concept:** `os` is Python's built-in bridge to the operating system: the current folder,
 creating and deleting folders and files, building paths, reading environment variables and
@@ -4185,7 +4268,7 @@ TOKEN=abc123 python3 10_OS_Module/176_Env.py    # abc123
 
 #### Modules and packages (ex_18)
 
-![Modules and Packages: a package folder with __init__.py and two modules, imported by 177_Util.py](chapter_15_Python_PyTest/assets/python-packages.png)
+![Modules and Packages: a package folder with __init__.py and two modules, imported by 177_Util.py](docs/book/images/lab-15-python-packages.webp)
 
 **Concept:** a module is one `.py` file of functions; a package is a folder of modules with an
 `__init__.py`, so you can import from it by folder name: `from package import util_module`.
@@ -4245,7 +4328,7 @@ python3 177_Util.py
 
 #### PyTest basics (ex_18)
 
-![PyTest Basics: test_*.py files are collected, asserts run, the report shows PASSED and FAILED, run with pytest -v](chapter_15_Python_PyTest/assets/python-pytest.png)
+![PyTest Basics: test_*.py files are collected, asserts run, the report shows PASSED and FAILED, run with pytest -v](docs/book/images/lab-15-python-pytest.webp)
 
 **Concept:** PyTest finds files named `test_*.py`, runs every `test_` function in them, and
 reports each one as PASSED or FAILED based on its `assert`. The longer reference is in
@@ -4315,7 +4398,7 @@ uv run pytest -v
 
 #### pip vs uv (ex_18)
 
-![pip vs uv in Python: package installation, virtual environments and workflow differences](chapter_15_Python_PyTest/ex_18_OOPs_Python/13_PIP/image.png)
+![pip vs uv in Python: package installation, virtual environments and workflow differences](docs/book/images/lab-15-pip-vs-uv.webp)
 
 **Concept:** pip installs packages from PyPI. uv (written in Rust) installs packages too, and also
 creates the virtual environment, pins the Python version and writes a lock file, all from one
@@ -4369,9 +4452,20 @@ uv run pytest -v        # runs inside .venv, no activate needed
 - **Q: What does uv replace?** A: The `venv` + `pip install` + `requirements.txt` + `pip freeze` routine, and a separate tool for switching Python versions.
 - **Q: What's the gotcha?** A: Commit `pyproject.toml`, `uv.lock` and `.python-version`, never `.venv/`. And the `python3` on your PATH isn't the project's Python: on a machine where `python3 -m pytest` says `No module named pytest`, `uv run pytest` still works, because it uses `.venv`.
 
+</details>
+
 ### Chapter 16: AI Agents with CrewAI
 
-![CrewAI Architecture in Python: a crew runs tasks in order, agents use an LLM and optional tools](chapter_16_AI_Agent_Crew_AI/crew-arch.png)
+![Three agents handle triage, root cause and test strategy.](docs/book/images/chapter-16.webp)
+
+A crew separates responsibilities by giving each agent a role and each task a deliverable. Start with the login test analyst. Its pytest wrapper calls the crew and prints the answer. A green run shows the call completed. To establish that the test cases are good, you still need assertions or an evaluation rubric. [Analyst test](chapter_16_AI_Agent_Crew_AI/test_02_analyst_Agent_pytest.py) · [CrewAI task concepts](https://docs.crewai.com/en/concepts/tasks)
+
+**Read a handoff.** In the research-and-write example, the research task produces material for the writer. In bug triage, the downstream reader needs evidence for severity, a suspected cause and a test strategy. Open the saved demo to see the outputs without calling live Jira or a model. Then compare a root-cause hypothesis with what the ticket actually establishes. [Research and writer crew](chapter_16_AI_Agent_Crew_AI/test_03_Research_Write_AIAgent.py) · [Saved triage demo](chapter_16_AI_Agent_Crew_AI/crewai-bug-triage-demo/index.html)
+
+<details>
+<summary>Agent roles, crew handoffs and the Jira triage UI</summary>
+
+![CrewAI Architecture in Python: a crew runs tasks in order, agents use an LLM and optional tools](docs/book/images/lab-16-crew-arch.webp)
 
 **Concept:** CrewAI is a Python framework where you describe an AI agent like a team member
 (role, goal, backstory, an LLM as its brain), hand it a `Task` (description + expected output),
@@ -4410,7 +4504,7 @@ flowchart LR
 
 #### The analyst agent, as a script and as a pytest test
 
-![CrewAI Analyst Agent: a login feature goes to a QA Engineer agent with a Groq LLM brain, the Task returns 5-10 test cases, run with python test_01 or pytest test_02, 1 passed](chapter_16_AI_Agent_Crew_AI/assets/crewai-analyst-agent.png)
+![CrewAI Analyst Agent: a login feature goes to a QA Engineer agent with a Groq LLM brain, the Task returns 5-10 test cases, run with python test_01 or pytest test_02, 1 passed](docs/book/images/lab-16-crewai-analyst-agent.webp)
 
 [`test_01_analyst_Agent.py`](chapter_16_AI_Agent_Crew_AI/test_01_analyst_Agent.py) runs the crew
 with `python`. [`test_02_analyst_Agent_pytest.py`](chapter_16_AI_Agent_Crew_AI/test_02_analyst_Agent_pytest.py)
@@ -4458,7 +4552,7 @@ uv run pytest chapter_16_AI_Agent_Crew_AI/test_02_analyst_Agent_pytest.py -s
 
 #### Two agents in sequence: research, then write
 
-![Research, then Write: a QA Research Analyst finds the top 5 bug categories, the output passes as context to a QA Documentation Writer who turns it into a Bug Prevention Checklist, both on a Groq LLM, inside a sequential crew](chapter_16_AI_Agent_Crew_AI/assets/crewai-research-writer.png)
+![Research, then Write: a QA Research Analyst finds the top 5 bug categories, the output passes as context to a QA Documentation Writer who turns it into a Bug Prevention Checklist, both on a Groq LLM, inside a sequential crew](docs/book/images/lab-16-crewai-research-writer.webp)
 
 **Concept:** [`test_03_Research_Write_AIAgent.py`](chapter_16_AI_Agent_Crew_AI/test_03_Research_Write_AIAgent.py)
 is the first multi-agent crew: a QA Research Analyst lists the 5 most common web bug categories,
@@ -4518,7 +4612,7 @@ uv run python chapter_16_AI_Agent_Crew_AI/test_03_Research_Write_AIAgent.py
 
 #### Bug Triage Crew: three agents on real Jira tickets
 
-![Bug Triage Crew: a JQL search pulls Jira tickets into a crew of Triage Analyst (S1 / P1), Root Cause and Test Strategy agents, which produce a copyable triage report served at 127.0.0.1:8001](chapter_16_AI_Agent_Crew_AI/assets/crewai-bug-triage-crew.png)
+![Bug Triage Crew: a JQL search pulls Jira tickets into a crew of Triage Analyst (S1 / P1), Root Cause and Test Strategy agents, which produce a copyable triage report served at 127.0.0.1:8001](docs/book/images/lab-16-crewai-bug-triage-crew.webp)
 
 **Concept:** a crew of three specialists triages a bug the way a QA lead would: a **Senior Bug
 Triage Analyst** sets severity (S0-S4), priority (P0-P4) and category, a **Root Cause
@@ -4600,7 +4694,25 @@ gitignored.
 - **Q: Why does the UI not run the crew inside the HTTP request?** A: Three agents take 1-3 minutes. The request returns at once, a background worker drains a queue one ticket at a time (the `Crew` object is shared), and the page polls for status.
 - **Q: What's the gotcha?** A: Two. CrewAI fills `{name}` in every task and agent string from `kickoff(inputs=...)`, so a stray literal `{` in a prompt (a JSON example, a code snippet) breaks the run: grep for braces first. And the last agent gets cut off if earlier ones ramble, which is why each task has a hard word limit and the test agent is told to write ONE complete spec.
 
+</details>
+
 ### Chapter 17: AI Agents with LangChain
+
+![A Jira story drives a browser run that produces evidence.](docs/book/images/chapter-17.webp)
+
+A browser agent creates two accounts of a run. Its final message says what it believes happened. The tool results and screenshots show what the browser returned. Start with provider calls, streaming, concurrency and tool selection in examples 01–09. Then follow the second half of the chapter from a typed test case to a reviewed, multi-story execution plan. [LangChain examples](chapter_17_AI_Agent_LangChain/)
+
+| Examples | Follow the data | What to check |
+|---|---|---|
+| [10 · Structured output](chapter_17_AI_Agent_LangChain/10_Structure_Output.py) | A shopping-cart story becomes a Pydantic list of test cases. | The schema constrains fields such as priority. A generated `actual_result` still needs execution evidence. |
+| [11 · Browser tools](chapter_17_AI_Agent_LangChain/11_Playwright_AIAgent_Orch_Lvl_1.py) and [12 · Checkout](chapter_17_AI_Agent_LangChain/12_Full_E2E_Playwright_LangChainAIAGENT.py) | The model calls Playwright to log in, then the larger example drives a purchase. | Compare the claimed pass with the observed inventory, cart and order state. |
+| [13 · One Jira task](chapter_17_AI_Agent_LangChain/13_FullE2E_FETCH_JIRA_TASK_MD_File_QA_LangChain.py) and [14 · Multiple tickets](chapter_17_AI_Agent_LangChain/14_MULTIPLE_TC_ExecutorFrom_JIRA_PW_LC.py) | A Jira description supplies browser steps. The UI accepts keys, URLs or JQL and collects results. | Trace each verdict back to the ticket and screenshot for that case. |
+| [15 · End-to-end CLI](chapter_17_AI_Agent_LangChain/15_E2E_QA_pipeline.py) and [16 · Multi-story UI](chapter_17_AI_Agent_LangChain/16_Multi_Story_QA_Pipeline_UI.py) | Fetch stories, retrieve cases with BM25, draft plans, review selected tests, run Chromium, then report to a dummy Slack tool. | Plans can be drafted concurrently. The UI runs selected browser cases sequentially and reports per story. |
+
+**Inspect the capstone without credentials.** Read the VWO-49 fixture. Choose a visible acceptance criterion, such as the presence of the SSO option, and describe the browser observation needed to support a pass. Find its corresponding screenshot and decide how much of the criterion the image proves. [Story fixture](chapter_17_AI_Agent_LangChain/fixtures/VWO-49.json) · [Recorded screenshots](chapter_17_AI_Agent_LangChain/screenshots/)
+
+<details>
+<summary>Provider scripts, tool calls, streaming and concurrency</summary>
 
 **Concept:** LangChain wraps every LLM provider behind one chat-model interface (`.invoke()`,
 `.stream()`), and LangChain 1.x adds `create_agent`, which turns a model string like
@@ -4710,7 +4822,7 @@ sends four testing questions (LLM Eval, smoke, sanity, regression) to one agent 
 with `agent.ainvoke()` inside `asyncio.gather`, then prints the total wall-clock time.
 
 **Why:** LLM calls spend almost all their time waiting on the network. Four sequential calls cost
-the sum of four latencies. Four concurrent calls cost roughly the slowest one.
+the sum of four latencies. Four concurrent calls can finish close to the duration of the slowest call when provider limits permit.
 
 ```mermaid
 flowchart LR
@@ -4897,7 +5009,29 @@ The real `.env` is gitignored.
 - **Q: What does it replace?** A: Hand-written provider SDK calls (`openai`, `groq`, `google-genai`), each with its own request and response shape. LangChain gives one `messages` in, `AIMessage` out contract.
 - **Q: What's the gotcha?** A: Three. `ModuleNotFoundError: No module named 'langchain'` means the package isn't installed, `uv add langchain` fixes it. Each provider is its own package (`langchain-google-genai`, `langchain-groq`, ...), so `create_agent` fails at runtime if the model's package is missing. And the model string needs the provider prefix: `google_genai:gemini-2.5-flash`, not `gemini-2.5-flash`.
 
+</details>
+
+[Back to contents](#contents)
+
+## Part V · Evaluation and next steps
+
+Choose the quality you want to measure, run a deterministic check, then evaluate text and spoken answers. The final two chapters are design exercises for the reserved course folders.
+
+### Chapter 18: Why Evaluate LLMs?
+
+![Candidate answers are scored against a reference.](docs/book/images/chapter-18.webp)
+
+“Summarize the login incident” admits several correct phrasings. A string equality check will reject some good answers. Conversely, a fluent sentence that blames a database outage might pass a superficial style check while inventing the cause. Evaluate relevance and factual support separately. Relevance asks whether the answer addresses the question. Grounding asks whether its claims agree with the evidence. [Why LLM evaluation needs several dimensions](chapter_18_LLM_Eval/Notes.md)
+
+**Score a pair by hand.** Suppose the only evidence says “The help desk opens at 9 AM.” The question is “When does it open?” Compare “Nine in the morning” with “At 8 AM.” Both address the question. Only the first agrees with the source. Write down the question, both outputs and the reference before choosing a pass threshold. Chapter 19 turns those pieces into a runnable test.
+
+For repeated runs, record the model, input, output, metric and threshold together. Track latency and cost alongside quality if the service must also meet a response-time or budget requirement. A single passing example tells you about one observation. A collection of varied examples can reveal a pattern.
+
 ### Chapter 19: DeepEval Basics
+
+![A model reply and independent reference go to an evaluation judge.](docs/book/images/chapter-19.webp)
+
+Run the greeting exercise first to see a deterministic check. Then hold the judge fixed and change the system that supplies the answer. It can be a Groq model, a deployed chatbot or a voice agent. The voice example adds one more observable step: the spoken audio is transcribed before its content is scored. Each of the three examples below includes its reference evidence and run command.
 
 Start with a greeting you can check character by character. Then try an evaluation where a model judges whether an answer addresses a question.
 
@@ -4960,34 +5094,54 @@ Both thresholds are **minimum passing scores**. The three exercises require at l
 
 The installation guide shows how to change the greeting and write a second test. [Chapter 19 setup and exercises](chapter_19_DeepEval_Basics/install.md)
 
-### Chapter directory
+### Chapter 20: AI Agents with LangGraph
 
-```mermaid
-flowchart LR
-    RAG["Ch 10-12<br/>RAG"] --> MCP["Ch 13-14<br/>MCP"]
-    MCP --> PY["Ch 15<br/>Python + PyTest"]
-    PY --> CR["Ch 16<br/>CrewAI"]
-    CR --> AG["Ch 17<br/>LangChain"]
-    AG --> EV["Ch 18-19<br/>LLM evaluation"]
-    EV --> LG["Ch 20<br/>LangGraph"]
-    LG --> DF["Ch 21<br/>DeepEval Framework"]
+![A review can send a draft through a revision loop.](docs/book/images/chapter-20.webp)
 
-    classDef src fill:#57606a,stroke:#24292f,color:#fff
-    classDef ai fill:#1f6feb,stroke:#0b3d91,color:#fff
-    classDef gate fill:#bf8700,stroke:#7a5600,color:#fff
-    classDef out fill:#2da44e,stroke:#0f5323,color:#fff
-    class RAG src
-    class MCP,AG,LG ai
-    class PY gate
-    class CR,EV,DF out
-```
+**Concept preview.** The LangGraph folder currently holds a placeholder. Use the multi-story review flow from Chapter 17 as a paper exercise. A graph gives names to the current state, the work done at each node and the conditions that choose the next node. Sketch three states for a test plan: drafted, awaiting review and approved. A request for changes sends the plan back to drafting. Approval makes it eligible for execution. [Chapter folder](chapter_20_AI_Agent_LangGraph/) · [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
 
-| Chapter | Topic | Folder |
-|---|---|---|
-| 18 | LLM Evaluation | [Evaluation notes](chapter_18_LLM_Eval/Notes.md) |
-| 19 | DeepEval Basics | [Chapter exercises](chapter_19_DeepEval_Basics/) |
-| 20 | AI Agents with LangGraph | [Chapter folder](chapter_20_AI_Agent_LangGraph/) |
-| 21 | DeepEval Framework | [Chapter folder](chapter_21_DeepEval_Framework/) |
+**Check your sketch.** Trace a reviewer asking for a revision. Where is the updated plan stored, and which transition prevents the old version from running? Compare the sketch with the approval step already implemented in the multi-story UI. [Working review flow](chapter_17_AI_Agent_LangChain/16_Multi_Story_QA_Pipeline_UI.py)
+
+### Chapter 21: DeepEval Framework
+
+![Cases and metrics produce per-case evaluation results.](docs/book/images/chapter-21.webp)
+
+**Concept preview.** This folder reserves space for a DeepEval framework. The working tests live in Chapter 19. To sketch a suite, put one question, one observed reply and its reference in each row of a small table. Give each row a case ID so a failed check can point back to the original model response, chatbot session or voice recording. [Chapter folder](chapter_21_DeepEval_Framework/) · [Working DeepEval exercises](chapter_19_DeepEval_Basics/)
+
+**Design a regression case.** Pair a correct install command with an answer that names the wrong package. Predict the relevancy and hallucination verdicts separately. Then decide which inputs to keep fixed when comparing a future chatbot release. The BrowserBash test provides a concrete case to start from. [BrowserBash evaluation](chapter_19_DeepEval_Basics/test_003_REAL_Example.py)
+
+[Back to contents](#contents)
+
+## Glossary
+
+| Term | Meaning in these examples |
+|---|---|
+| Acceptance criterion | An observable condition a story must satisfy. The Jira-to-browser pipeline uses these conditions to decide what a test should verify. |
+| Fixture | A known input or expected artifact checked into a project. The rich and thin Jira tickets let you exercise both readiness outcomes without a live ticket lookup. |
+| STLC | The software testing life cycle. The Chapter 02 skill catalog groups work from requirement analysis through test closure. |
+| JQL and ADF | Jira Query Language selects issues. Atlassian Document Format represents rich content *inside* an issue, including paragraphs, lists and tables. |
+| Chunk and embedding | A chunk is the unit a retriever can return. An embedding represents its content as numbers for similarity search. A whole CSV row makes a useful chunk when a test's steps and expected result belong together. |
+| BM25, top-k and reranking | BM25 ranks by matching terms. Top-k selects a limited number of candidates. A reranker scores candidates again in light of the question. |
+| Agent, tool and workflow | An agent can choose an action, a tool carries out a specific operation, and a workflow defines how steps and data connect. In the screenshot reporter, the workflow places Jira ticket creation after drafting. |
+| Judge, reference and threshold | A judge scores an observed reply. A reference supplies facts for comparison. A threshold turns a metric score into a pass or fail. Chapter 19 shows why score direction matters. |
+
+## Supporting projects and field notes
+
+| Location | How it fits into the course |
+|---|---|
+| [Screenshot reporter UI](ui_screenshotbugAIAgent/README.md) | The React client and server-side proxy for Chapter 08 workflow 09. It submits a screenshot and displays the resulting Jira issue. |
+| [QA source corpus](chapter_12_RAG_QA_BuddyAI/data/) | Test cases, sample Jira issues, company and requirements documents, meeting notes, diagrams and Jenkins logs used to ground answers. The Figma folder holds a phase-two note. |
+| [Framework submodules](.gitmodules) | The Selenium/Java and Playwright/TypeScript repositories provide source-code examples for QABuddy. For a checkout with the full code corpus, run `git submodule update --init --recursive` from the root. |
+| [Root Python entry point](src/aitesterblueprin4x/__init__.py) | A small greeting confirms the package entry point. Individual labs have their own scripts and commands. |
+| [Field notes](learnings/) | Short accounts of implementation decisions, failures and fixes across chapters. The Python OS reference also lives here. |
+
+**When a second browser run fails.** Trace which event loop owns the asynchronous client. The project notes describe why recreating a loop per job broke a later run in a long-lived worker. [Event-loop investigation](learnings/2026-11-29-event-loop-closed-on-second-run.md)
+
+**When an existing Jira issue looks missing.** An issue lookup alone cannot distinguish a bad key from a credential problem in this case. The recorded investigation used the identity endpoint to test authentication independently. [Jira investigation](learnings/2026-11-29-jira-404-is-really-bad-token.md)
+
+**When a demo and a local run disagree.** First check which retrieval path served the answer. A hosted replay, a browser keyword search and the full local hybrid pipeline can use the same question while performing different work. [Hosted RAG field note](learnings/2026-10-03-self-hosted-rag-public-demo.md)
+
+[Back to contents](#contents)
 
 ## License
 
