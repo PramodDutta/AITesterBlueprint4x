@@ -117,6 +117,9 @@ AI-powered test automation blueprint.
     - [Tools and memory: @tool plus a checkpointer](#tools-and-memory-tool-plus-a-checkpointer)
     - [Web tools: search and fetch](#web-tools-search-and-fetch)
   - [Chapter 19: DeepEval Basics](#chapter-19-deepeval-basics)
+    - [Configure the Groq judge](#configure-the-groq-judge)
+    - [Evaluate a model, a chatbot and a voice agent](#evaluate-a-model-a-chatbot-and-a-voice-agent)
+    - [Read the two scores](#read-the-two-scores)
   - [Chapter directory](#chapter-directory)
 - [License](#license)
 
@@ -4911,13 +4914,49 @@ uv sync --locked
 uv run deepeval test run test_hello_world.py
 ```
 
-To try the model judge, create a chapter-local `.env` from the sample and fill in the settings for your provider. The copy command preserves an existing `.env`. [Environment sample](chapter_19_DeepEval_Basics/.env.example)
+#### Configure the Groq judge
+
+The next examples use DeepEval **4.3.7** and the same judge, `openai/gpt-oss-120b` hosted on Groq. From the chapter folder, run `cp -n .env.example .env` for initial setup. Set `GROQ_API_KEY` in that file and add `LOCAL_MODEL_API_KEY=${GROQ_API_KEY}` below it. The first variable authenticates the Groq clients in the exercises. The second lets DeepEval reuse that key for judging. [Environment sample](chapter_19_DeepEval_Basics/.env.example)
+
+DeepEval calls the adapter for an OpenAI-compatible HTTP endpoint a “local model.” The base URL selects Groq as the host, and the model name selects the judge. Specifying both avoids DeepEval's default OpenAI route.
 
 ```sh
-cp -n .env.example .env
-# Set your judge credentials in .env before running this test.
+uv run deepeval set-local-model \
+  --model openai/gpt-oss-120b \
+  --base-url https://api.groq.com/openai/v1 \
+  --save=dotenv:.env
 uv run deepeval test run test_001_HW_deepeval.py
 ```
+
+#### Evaluate a model, a chatbot and a voice agent
+
+Each test supplies the user's question (`input`), the reply being tested (`actual_output`), and independently chosen facts (`context`). The source of the reply changes with the system under test.
+
+| Exercise | Where the reply comes from | Reference used to check it |
+|---|---|---|
+| [002 · Groq model](chapter_19_DeepEval_Basics/test_002_Groq_Qwen_vs_Groq_openIA.py) | `qwen/qwen3.8-27b` answers “What is 2+2?” through Groq’s chat API. | Basic arithmetic gives `4`. |
+| [003 · BrowserBash chatbot](chapter_19_DeepEval_Basics/test_003_REAL_Example.py) | `curl` opens a fresh visitor session and sends the install question. The HTTP response body is the chatbot's answer. | The global install command is `npm install -g browserbash-cli`. [BrowserBash quick start](https://browserbash.com/) |
+| [004 · Dummy voice agent](chapter_19_DeepEval_Basics/test_004_voice_agent.py) | A scripted help desk speaks using macOS `say`. Groq Whisper transcribes the caller’s question and each sentence of the spoken reply. | The help desk opens at 9 AM and closes at 5 PM. |
+
+| Judging the chatbot reply | Judging the spoken reply |
+|---|---|
+| ![The Groq judge compares the BrowserBash chatbot reply with a reference](chapter_19_DeepEval_Basics/assets/chatbot-judge.webp) | ![Spoken audio passes through Whisper before its transcript reaches the Groq judge](chapter_19_DeepEval_Basics/assets/voice-transcript.webp) |
+
+Run these from the chapter folder. The chatbot example requires `curl` and the live widget endpoint. The voice example runs on macOS and skips when `say` is unavailable.
+
+```sh
+uv run deepeval test run test_002_Groq_Qwen_vs_Groq_openIA.py
+uv run deepeval test run test_003_REAL_Example.py
+uv run deepeval test run test_004_voice_agent.py
+```
+
+In the voice test, watch the agent caption and Whisper transcript appear after each completed sentence. For example, the caption said “We open at nine in the morning” and Whisper heard “We open at 9 in the morning.” The judge scores the joined audio transcript. Open `reply.wav` and `reply.txt` in the temporary directory printed by the test to compare the recording with the text the judge saw.
+
+#### Read the two scores
+
+**Answer Relevancy** asks whether the reply addresses the question. **Hallucination** in DeepEval 4.3.7 measures the fraction of reference passages consistent with the reply. In the BrowserBash run, the chatbot returned the documented install command. One of one reference passages agreed, yielding **1.0**. A reply contradicting that single passage would score **0.0**. [DeepEval’s Hallucination formula](https://deepeval.com/docs/metrics-hallucination#how-is-it-calculated)
+
+Both thresholds are **minimum passing scores**. The three exercises require at least `0.8` for relevancy. Tests 002 and 003 use `0.3` for Hallucination, and the voice test requires `1.0`. All three examples scored **1.0 on both metrics** in the lesson run. Future runs use live services and can produce different answers or scores.
 
 The installation guide shows how to change the greeting and write a second test. [Chapter 19 setup and exercises](chapter_19_DeepEval_Basics/install.md)
 
