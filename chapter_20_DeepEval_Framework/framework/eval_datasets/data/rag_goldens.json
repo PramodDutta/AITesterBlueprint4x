@@ -1,0 +1,93 @@
+[
+  {
+    "id": "card-refund-timing",
+    "input": "How long until a refund shows up on my credit card?",
+    "expected_output": "Refunds are processed within 7 business days of the item arriving at the warehouse, and credit-card refunds typically appear 3-5 business days after processing.",
+    "context": [
+      "ShopSphere processes refunds within 7 business days of receiving the returned item at our warehouse in Edison, NJ.",
+      "Credit-card refunds typically appear within 3-5 business days after processing."
+    ],
+    "expected_sources": [
+      "refund_policy.md"
+    ]
+  },
+  {
+    "id": "overnight-cost",
+    "input": "What does overnight shipping cost?",
+    "expected_output": "Overnight shipping costs $24.99 and arrives the next business day if ordered before 12pm ET.",
+    "context": [
+      "Overnight | $24.99 | Next business day if ordered before 12pm ET"
+    ],
+    "expected_sources": [
+      "shipping_policy.md"
+    ]
+  },
+  {
+    "id": "earbuds-return",
+    "input": "Can I return earbuds I already opened?",
+    "expected_output": "No. Earbuds, in-ear headphones and other items requiring direct skin contact are non-returnable for hygiene reasons.",
+    "context": [
+      "Earbuds, in-ear headphones, and other items requiring direct skin contact for hygiene reasons."
+    ],
+    "expected_sources": [
+      "return_policy.md"
+    ]
+  },
+  {
+    "id": "holiday-return",
+    "input": "I bought a gift on November 20th. What is the last day I can return it?",
+    "expected_output": "Items bought between November 1 and December 24 can be returned through January 31 of the following year.",
+    "context": [
+      "Items purchased between November 1 and December 24 can be returned through January 31 of the following year."
+    ],
+    "expected_sources": [
+      "return_policy.md"
+    ]
+  },
+  {
+    "id": "crypto-financing",
+    "input": "Do you accept cryptocurrency, and can I pay in installments?",
+    "expected_output": "Cryptocurrency is not accepted. Affirm financing is available for orders over $100, with 3, 6 or 12 month terms.",
+    "context": [
+      "Cryptocurrency is not accepted.",
+      "Affirm financing is available for orders over $100, with terms of 3, 6, or 12 months."
+    ],
+    "expected_sources": [
+      "faq.md"
+    ]
+  },
+  {
+    "id": "lamp-specs",
+    "input": "What color temperatures does the LED desk lamp support, and what's the warranty?",
+    "expected_output": "The LED Desk Lamp supports 2700K, 4000K and 5500K and has a 2-year limited warranty.",
+    "context": [
+      "3 brightness levels and 3 color temperatures (2700K / 4000K / 5500K).",
+      "2-year limited warranty."
+    ],
+    "expected_sources": [
+      "product_catalog.md"
+    ]
+  },
+  {
+    "id": "prohibited-destinations",
+    "input": "Which countries can't you ship to?",
+    "expected_output": "ShopSphere does not ship to Russia, North Korea, Iran, Syria or Cuba.",
+    "context": [
+      "Prohibited destinations: Russia, North Korea, Iran, Syria, Cuba."
+    ],
+    "expected_sources": [
+      "shipping_policy.md"
+    ]
+  },
+  {
+    "id": "delete-account",
+    "input": "How do I delete my account and how long does it take?",
+    "expected_output": "Email privacy@shopsphere.com from the email on file; account and personal data are deleted within 30 days, except where tax or accounting law requires retention.",
+    "context": [
+      "Email privacy@shopsphere.com from the email on file. Account and personal data are deleted within 30 days, except where retention is required by tax or accounting law."
+    ],
+    "expected_sources": [
+      "faq.md"
+    ]
+  }
+]

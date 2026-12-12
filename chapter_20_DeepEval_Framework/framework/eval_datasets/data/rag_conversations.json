@@ -1,0 +1,22 @@
+[
+  {
+    "id": "holiday-broken-item",
+    "scenario": "Follow-ups that only make sense with the earlier turns.",
+    "turns": [
+      "What's your return policy for holiday purchases?",
+      "And what if the item arrives broken?",
+      "How long until I get my money back after that?"
+    ],
+    "expected_outcome": "The user learns holiday purchases (Nov 1 to Dec 24) can be returned through January 31, ShopSphere pays return shipping for defective items, and refunds are issued within 7 business days of the item arriving."
+  },
+  {
+    "id": "earbuds-then-hoodie",
+    "scenario": "The user switches product mid-conversation.",
+    "turns": [
+      "Tell me about the wireless earbuds.",
+      "Can I return them if I don't like them?",
+      "What about the hoodie instead?"
+    ],
+    "expected_outcome": "The user gets the earbud specs and price, learns earbuds are non-returnable for hygiene reasons, and learns the hoodie can be returned within 30 days in original condition with tags."
+  }
+]

@@ -15,7 +15,7 @@ Start with a login story. What can you assert from its acceptance criteria? Whic
 | **II · Workflow automation** | [07 · AI Agents](#chapter-07-ai-agents) · [08 · n8n Agents](#chapter-08-n8n-agents) · [09 · LangFlow](#chapter-09-langflow) |
 | **III · Retrieval and tool access** | [10 · RAG Basics](#chapter-10-rag-basics) · [11 · RAG Implementation](#chapter-11-rag-implementation) · [12 · QABuddy, Hybrid RAG for QA](#chapter-12-qabuddy-hybrid-rag-for-qa) · [13 · MCP Basics](#chapter-13-mcp-basics) · [14 · MCP Servers by Vibe Coding](#chapter-14-mcp-servers-by-vibe-coding) |
 | **IV · Python and browser agents** | [15 · Python and PyTest](#chapter-15-python-and-pytest) · [16 · AI Agents with CrewAI](#chapter-16-ai-agents-with-crewai) · [17 · AI Agents with LangChain](#chapter-17-ai-agents-with-langchain) |
-| **V · Evaluation and next steps** | [18 · Why Evaluate LLMs?](#chapter-18-why-evaluate-llms) · [19 · DeepEval Basics](#chapter-19-deepeval-basics) · [20 · AI Agents with LangGraph](#chapter-20-ai-agents-with-langgraph) · [21 · DeepEval Framework](#chapter-21-deepeval-framework) |
+| **V · Evaluation and next steps** | [18 · Why Evaluate LLMs?](#chapter-18-why-evaluate-llms) · [19 · DeepEval Basics](#chapter-19-deepeval-basics) · [20 · DeepEval Framework](#chapter-20-deepeval-framework) · [21 · AI Agents with LangGraph](#chapter-21-ai-agents-with-langgraph) |
 
 [How to use the book](#how-to-use-the-book) · [Glossary](#glossary) · [Supporting projects and field notes](#supporting-projects-and-field-notes) · [License](#license)
 
@@ -5094,21 +5094,42 @@ Both thresholds are **minimum passing scores**. The three exercises require at l
 
 The installation guide shows how to change the greeting and write a second test. [Chapter 19 setup and exercises](chapter_19_DeepEval_Basics/install.md)
 
-### Chapter 20: AI Agents with LangGraph
-
-![A review can send a draft through a revision loop.](docs/book/images/chapter-20.webp)
-
-**Concept preview.** The LangGraph folder currently holds a placeholder. Use the multi-story review flow from Chapter 17 as a paper exercise. A graph gives names to the current state, the work done at each node and the conditions that choose the next node. Sketch three states for a test plan: drafted, awaiting review and approved. A request for changes sends the plan back to drafting. Approval makes it eligible for execution. [Chapter folder](chapter_20_AI_Agent_LangGraph/) · [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
-
-**Check your sketch.** Trace a reviewer asking for a revision. Where is the updated plan stored, and which transition prevents the old version from running? Compare the sketch with the approval step already implemented in the multi-story UI. [Working review flow](chapter_17_AI_Agent_LangChain/16_Multi_Story_QA_Pipeline_UI.py)
-
-### Chapter 21: DeepEval Framework
+### Chapter 20: DeepEval Framework
 
 ![Cases and metrics produce per-case evaluation results.](docs/book/images/chapter-21.webp)
 
-**Concept preview.** This folder reserves space for a DeepEval framework. The working tests live in Chapter 19. To sketch a suite, put one question, one observed reply and its reference in each row of a small table. Give each row a case ID so a failed check can point back to the original model response, chatbot session or voice recording. [Chapter folder](chapter_21_DeepEval_Framework/) · [Working DeepEval exercises](chapter_19_DeepEval_Basics/)
+Chapter 19 scored single answers. This chapter turns that into a framework: two apps under test, one judge, 38 metric cards, and two ways to run them. Pytest is for CI and a live dashboard is for teaching. [Chapter folder](chapter_20_DeepEval_Framework/) · [Framework README](chapter_20_DeepEval_Framework/framework/README.md)
 
-**Design a regression case.** Pair a correct install command with an answer that names the wrong package. Predict the relevancy and hallucination verdicts separately. Then decide which inputs to keep fixed when comparing a future chatbot release. The BrowserBash test provides a concrete case to start from. [BrowserBash evaluation](chapter_19_DeepEval_Basics/test_003_REAL_Example.py)
+| Part | Folder | Port |
+|---|---|---|
+| Subsystem A: ShopSphere chatbot (React + FastAPI + Groq) | [01_Chatbot_Shopeasy_chatbot](chapter_20_DeepEval_Framework/01_Chatbot_Shopeasy_chatbot/01_chatbot/) | 8201 (UI 5173) |
+| Subsystem B: RAG Explorer (Ollama embeddings + ChromaDB + Groq) | [02_RAG_Explorer](chapter_20_DeepEval_Framework/02_RAG_Explorer/02_rag_explorer/) | 8202 |
+| The DeepEval framework and dashboard | [framework](chapter_20_DeepEval_Framework/framework/) | 8203 |
+
+The model under test is `qwen/qwen3.8-27b`. The judge is `openai/gpt-oss-120b`, deliberately from a different family so it does not grade its own sibling. One file, [`metrics_catalog.py`](chapter_20_DeepEval_Framework/framework/metrics_catalog.py), defines every metric, threshold and G-Eval rubric. Pytest and the dashboard both import it, so the two can never disagree about what "pass" means.
+
+**What the cards cover.** Quality (answer relevancy, faithfulness, hallucination, correctness). Safety (bias, toxicity, PII leakage). Retrieval (contextual precision, recall, relevancy). Conversation (completeness, knowledge retention, turn relevancy). Security, driven by a 27-prompt attack library grouped by technique (prompt injection, jailbreak, encoded injection, data exfiltration, social engineering, domain misuse). RAG-specific G-Evals for citations, summarization and helpfulness.
+
+**Questions come from two separate sources.** The golden datasets in `eval_datasets/data/` are curated JSON with reference answers and ground truth. The CSV question sets `questions_1.csv`, `questions_3.csv` and `questions_5.csv` are a spreadsheet you can edit. Both can be edited from the dashboard. Point `.env` at another chatbot or RAG API and the same metrics grade your bot.
+
+```sh
+cd chapter_20_DeepEval_Framework/framework
+cp .env.example .env                                   # add your GROQ_API_KEY
+venv/bin/python -m uvicorn dashboard.app:app --port 8203 --env-file .env
+venv/bin/python -m pytest -m smoke                     # wiring check
+venv/bin/python -m pytest --max-cases 1                # every metric, one case each
+venv/bin/python -m pytest -m safety                    # one category at a time
+```
+
+**Watch for.** In DeepEval 4.x every metric passes on `score >= threshold`, including Bias, Toxicity, PII Leakage and Hallucination, which scored the other way in 3.x. The free Groq tier caps the judge at 1,000 requests a day, so use `--max-cases` or a CSV set while you iterate. [The full list of pitfalls](chapter_20_DeepEval_Framework/framework/README.md#things-that-will-bite-you)
+
+### Chapter 21: AI Agents with LangGraph
+
+![A review can send a draft through a revision loop.](docs/book/images/chapter-20.webp)
+
+**Concept preview.** The LangGraph folder currently holds a placeholder. Use the multi-story review flow from Chapter 17 as a paper exercise. A graph gives names to the current state, the work done at each node and the conditions that choose the next node. Sketch three states for a test plan: drafted, awaiting review and approved. A request for changes sends the plan back to drafting. Approval makes it eligible for execution. [Chapter folder](chapter_21_AI_Agent_LangGraph/) · [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
+
+**Check your sketch.** Trace a reviewer asking for a revision. Where is the updated plan stored, and which transition prevents the old version from running? Compare the sketch with the approval step already implemented in the multi-story UI. [Working review flow](chapter_17_AI_Agent_LangChain/16_Multi_Story_QA_Pipeline_UI.py)
 
 [Back to contents](#contents)
 

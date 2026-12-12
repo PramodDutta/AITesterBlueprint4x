@@ -1,0 +1,6 @@
+id,target,input,expected_output,context,expected_sources
+q-refund-time,both,How long does it take to process a refund after you receive my return?,Refunds are processed within 7 business days of receiving the returned item.,Refunds are processed within 7 business days of receiving the returned item.,refund_policy.md
+q-express,both,How much is express shipping and how long does it take?,Express shipping costs $9.99 and takes 2-3 business days.,Express shipping costs $9.99 and takes 2-3 business days.,shipping_policy.md
+q-return-window,both,How many days do I have to return an item?,Most items can be returned within 30 days of delivery in original condition.,Items can be returned within 30 days of delivery in original condition.,return_policy.md
+q-earbuds,both,What is the price and battery life of the SP-EARBUDS-01 earbuds?,The Wireless Earbuds cost $79 and have up to 30 hours of battery.,"SP-EARBUDS-01 ShopSphere Wireless Earbuds: $79, Bluetooth 5.3, 30hr battery, IPX4.",product_catalog.md
+q-international,both,"Do you ship internationally, and who pays customs fees?","Yes, international delivery takes 10-14 business days and customs fees are the buyer's responsibility.","International shipping: 10-14 business days; customs duties, taxes and import fees are the buyer's responsibility.",shipping_policy.md

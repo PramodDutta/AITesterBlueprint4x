@@ -1,0 +1,8 @@
+venv/
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.deepeval/
+reports/
+dashboard/snapshot/dist/

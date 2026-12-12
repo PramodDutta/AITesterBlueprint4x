@@ -1,0 +1,7 @@
+deepeval==4.3.7
+fastapi
+uvicorn[standard]
+httpx
+openai
+python-dotenv
+pytest

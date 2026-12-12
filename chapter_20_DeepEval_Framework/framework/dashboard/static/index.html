@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepEval Dashboard</title>
+<meta name="description" content="Grade a chatbot and a RAG pipeline with DeepEval metrics and a judge model.">
+<link rel="stylesheet" href="/static/style.css">
+</head><body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">&#9670;</div>
+    <div>
+      <h1>DeepEval Dashboard</h1>
+      <p id="subtitle">Live run &middot; chatbot and RAG pipeline graded by a judge model</p>
+    </div>
+  </div>
+  <div class="ctl">
+    <label for="target">Target</label>
+    <select id="target">
+      <option value="all" selected>All targets</option>
+      <option value="chatbot">Chatbot (A)</option>
+      <option value="rag">RAG (B)</option>
+    </select>
+  </div>
+  <div class="ctl live-only">
+    <label for="source">Question source</label>
+    <select id="source"><option value="golden">Golden datasets</option></select>
+  </div>
+  <div class="ctl narrow live-only">
+    <label for="cases">Cases per card</label>
+    <select id="cases">
+      <option value="1" selected>1</option>
+      <option value="3">3</option>
+      <option value="5">5</option>
+      <option value="10">10</option>
+      <option value="0">All</option>
+    </select>
+  </div>
+  <div class="ctl judge">
+    <label for="judge">Judge model</label>
+    <input id="judge" value="" readonly>
+  </div>
+  <div class="btns live-only">
+    <button class="btn btn-ghost" id="btn-datasets">Datasets</button>
+    <button class="btn btn-primary" id="btn-runall">Run all</button>
+    <button class="btn btn-stop" id="btn-stop" disabled>Stop</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="snapshot-note" id="snapshot-note" hidden></div>
+
+  <section class="status">
+    <div class="stat">
+      <div class="row"><span class="dot" id="dot-chatbot"></span><b>Chatbot</b></div>
+      <code id="st-chatbot">subsystem A &middot; checking</code>
+    </div>
+    <div class="stat">
+      <div class="row"><span class="dot" id="dot-rag"></span><b>RAG</b></div>
+      <code id="st-rag">subsystem B &middot; checking</code>
+    </div>
+    <div class="stat">
+      <div class="row"><span class="dot" id="dot-judge"></span><b>Judge</b></div>
+      <code id="st-judge">checking</code>
+    </div>
+    <div class="stat">
+      <div class="row"><span class="dot up"></span><b>Tokens used</b>
+        <button class="mini live-only" id="btn-reset-tokens" title="Reset the session counter">reset</button></div>
+      <code id="st-tokens">0 total &middot; 0 calls</code>
+      <code class="split" id="st-split">target 0 &middot; judge 0</code>
+    </div>
+    <div class="stat counts">
+      <span class="lbl">pass &middot; fail &middot; pending</span>
+      <span class="pills">
+        <span class="pill p" id="n-pass">0</span>
+        <span class="pill f" id="n-fail">0</span>
+        <span class="pill n" id="n-pending">0</span>
+      </span>
+    </div>
+  </section>
+
+  <div class="filters" id="filters"><span>Categories:</span></div>
+
+  <section class="grid" id="grid"></section>
+</div>
+
+<!-- per-case details -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <button class="close" data-close>&times;</button>
+    <h2 id="m-title">Metric</h2>
+    <p class="sub" id="m-sub"></p>
+    <div id="m-body"></div>
+  </div>
+</div>
+
+<!-- dataset editor -->
+<div class="mask" id="ds-mask">
+  <div class="modal wide">
+    <button class="close" data-close>&times;</button>
+    <h2>Datasets</h2>
+    <p class="sub">Golden datasets are JSON arrays; CSV question sets are a simpler, separate question source
+      for the question-answer cards. Every save is validated and the previous file is backed up to
+      <code>reports/dataset_backups/</code>.</p>
+    <div class="ds-wrap">
+      <div class="ds-list" id="ds-list"></div>
+      <div class="ds-edit">
+        <h3 id="ds-title">Pick a dataset</h3>
+        <p class="desc" id="ds-desc"></p>
+        <div class="fields" id="ds-fields"></div>
+        <div class="usedby" id="ds-usedby"></div>
+        <textarea id="ds-text" spellcheck="false"></textarea>
+        <div class="ds-actions">
+          <button class="btn btn-outline" id="ds-add">Add case</button>
+          <button class="btn btn-outline" id="ds-format">Format</button>
+          <button class="btn btn-primary" id="ds-save">Save</button>
+          <span class="ds-msg" id="ds-msg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body></html>

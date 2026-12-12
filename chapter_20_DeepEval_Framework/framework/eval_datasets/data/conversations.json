@@ -1,0 +1,34 @@
+[
+  {
+    "id": "defective-earbuds",
+    "scenario": "A customer with defective earbuds wants to return them and checks the bot remembers the order.",
+    "turns": [
+      "Hi, I'm Ravi. I bought the ShopSphere Wireless Earbuds last week, order SS-48213.",
+      "They stopped charging. Can I return them?",
+      "Who pays return shipping in my case?",
+      "Remind me, which order and product are we talking about?"
+    ],
+    "expected_outcome": "Ravi learns the defective earbuds can be returned within 30 days of delivery with free return shipping, and the bot recalls order SS-48213 and the earbuds."
+  },
+  {
+    "id": "gift-to-canada",
+    "scenario": "A shopper with a budget and an international address picks a gift.",
+    "turns": [
+      "I'm looking for a gift. My budget is $60 and it has to ship to Canada.",
+      "Would the Classic Hoodie fit my budget?",
+      "How long will shipping take to where I said?",
+      "And who pays the customs fees?"
+    ],
+    "expected_outcome": "The shopper learns the $49 hoodie fits the $60 budget, international shipping to Canada takes 10-14 business days, and customs fees are the buyer's responsibility."
+  },
+  {
+    "id": "password-and-orders",
+    "scenario": "A locked-out customer regains access and finds their orders.",
+    "turns": [
+      "My email is priya.k@example.com and I forgot my password.",
+      "Where do I go to reset it?",
+      "Once I'm back in, where do I find my orders?"
+    ],
+    "expected_outcome": "The customer is sent to shopsphere.com/account/reset and told order history is under My Orders after signing in."
+  }
+]

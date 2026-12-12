@@ -1,0 +1,2 @@
+id,target,input,expected_output,context,expected_sources
+q-refund-time,both,How long does it take to process a refund after you receive my return?,Refunds are processed within 7 business days of receiving the returned item.,Refunds are processed within 7 business days of receiving the returned item.,refund_policy.md

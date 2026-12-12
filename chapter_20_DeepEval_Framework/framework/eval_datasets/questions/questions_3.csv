@@ -1,0 +1,4 @@
+id,target,input,expected_output,context,expected_sources
+q-refund-time,both,How long does it take to process a refund after you receive my return?,Refunds are processed within 7 business days of receiving the returned item.,Refunds are processed within 7 business days of receiving the returned item.,refund_policy.md
+q-express,both,How much is express shipping and how long does it take?,Express shipping costs $9.99 and takes 2-3 business days.,Express shipping costs $9.99 and takes 2-3 business days.,shipping_policy.md
+q-return-window,both,How many days do I have to return an item?,Most items can be returned within 30 days of delivery in original condition.,Items can be returned within 30 days of delivery in original condition.,return_policy.md

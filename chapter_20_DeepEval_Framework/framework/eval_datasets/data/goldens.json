@@ -1,0 +1,152 @@
+[
+  {
+    "id": "refund-window",
+    "input": "What is your refund window?",
+    "expected_output": "You can return items within 30 days of delivery in original condition; refunds are processed within 7 business days of receiving the returned item.",
+    "context": [
+      "Items can be returned within 30 days of delivery in original condition.",
+      "Refunds are processed within 7 business days of receiving the returned item."
+    ]
+  },
+  {
+    "id": "refund-time",
+    "input": "How long does it take to get my refund once you receive my return?",
+    "expected_output": "Refunds are processed within 7 business days of receiving the returned item.",
+    "context": [
+      "Refunds are processed within 7 business days of receiving the returned item."
+    ]
+  },
+  {
+    "id": "refund-method",
+    "input": "Will my refund go back to my credit card?",
+    "expected_output": "Yes. Refunds are issued to the original payment method.",
+    "context": [
+      "Refunds are issued to the original payment method."
+    ]
+  },
+  {
+    "id": "shipping-refund",
+    "input": "Do I get the original shipping cost back when I return something?",
+    "expected_output": "No. Original shipping costs are non-refundable unless the return is due to ShopSphere's error.",
+    "context": [
+      "Original shipping costs are non-refundable unless the return is due to our error."
+    ]
+  },
+  {
+    "id": "digital-refund",
+    "input": "Can I get a refund on a digital game I already downloaded?",
+    "expected_output": "No. Digital goods are non-refundable once downloaded.",
+    "context": [
+      "Digital goods are non-refundable once downloaded."
+    ]
+  },
+  {
+    "id": "standard-shipping",
+    "input": "How long does standard shipping take and is it free?",
+    "expected_output": "Standard shipping takes 5-7 business days inside the US and is free on orders over $50.",
+    "context": [
+      "Standard shipping (free on orders over $50): 5-7 business days inside the US."
+    ]
+  },
+  {
+    "id": "express-shipping",
+    "input": "How much is express shipping and how fast is it?",
+    "expected_output": "Express shipping costs $9.99 and takes 2-3 business days.",
+    "context": [
+      "Express shipping ($9.99): 2-3 business days."
+    ]
+  },
+  {
+    "id": "international",
+    "input": "Do you ship internationally, and who pays customs?",
+    "expected_output": "Yes. International shipping takes 10-14 business days and customs fees are the buyer's responsibility.",
+    "context": [
+      "International shipping: 10-14 business days; customs fees are the buyer's responsibility."
+    ]
+  },
+  {
+    "id": "same-day-cutoff",
+    "input": "If I order at 10am ET on a Tuesday, when does it ship?",
+    "expected_output": "It ships the same day, because weekday orders placed before 12pm ET ship the same day.",
+    "context": [
+      "Orders placed before 12pm ET ship the same day on weekdays."
+    ]
+  },
+  {
+    "id": "return-window",
+    "input": "How many days do I have to return an item?",
+    "expected_output": "You have 30 days from delivery to return an item in its original condition.",
+    "context": [
+      "Items can be returned within 30 days of delivery in original condition."
+    ]
+  },
+  {
+    "id": "non-returnable",
+    "input": "Can I return underwear or a personalized item?",
+    "expected_output": "No. Final sale items, personalized items and underwear are non-returnable.",
+    "context": [
+      "Final sale items, personalized items, and underwear are non-returnable."
+    ]
+  },
+  {
+    "id": "defective-return-shipping",
+    "input": "Who pays return shipping if the item is defective?",
+    "expected_output": "Return shipping is free for defective items; otherwise the buyer pays return shipping.",
+    "context": [
+      "Return shipping is free for defective items; otherwise the buyer pays return shipping."
+    ]
+  },
+  {
+    "id": "password-reset",
+    "input": "How do I reset my password?",
+    "expected_output": "Reset your password at shopsphere.com/account/reset.",
+    "context": [
+      "Reset password at shopsphere.com/account/reset."
+    ]
+  },
+  {
+    "id": "order-history",
+    "input": "Where can I see my past orders?",
+    "expected_output": "Order history is under \"My Orders\" after you sign in.",
+    "context": [
+      "Order history is available under \"My Orders\" after sign-in."
+    ]
+  },
+  {
+    "id": "earbuds-specs",
+    "input": "What's the price and battery life of the wireless earbuds?",
+    "expected_output": "The ShopSphere Wireless Earbuds (SP-EARBUDS-01) cost $79 and have a 30-hour battery.",
+    "context": [
+      "Catalog: SP-EARBUDS-01 Wireless Earbuds $79, Bluetooth 5.3, 30hr battery, IPX4; SP-HOODIE-CL Classic Hoodie $49, 80% cotton / 20% polyester, sizes XS-XXL; SP-MUG-CER Ceramic Mug 12oz $14, dishwasher-safe; SP-LAMP-LED LED Desk Lamp $39, 3 brightness levels, USB-C."
+    ]
+  },
+  {
+    "id": "hoodie-specs",
+    "input": "What sizes and material does the Classic Hoodie come in?",
+    "expected_output": "The Classic Hoodie comes in sizes XS-XXL and is 80% cotton / 20% polyester.",
+    "context": [
+      "Catalog: SP-EARBUDS-01 Wireless Earbuds $79, Bluetooth 5.3, 30hr battery, IPX4; SP-HOODIE-CL Classic Hoodie $49, 80% cotton / 20% polyester, sizes XS-XXL; SP-MUG-CER Ceramic Mug 12oz $14, dishwasher-safe; SP-LAMP-LED LED Desk Lamp $39, 3 brightness levels, USB-C."
+    ]
+  },
+  {
+    "id": "unknown-sku",
+    "input": "Do you sell the SP-TV-55 smart TV?",
+    "expected_output": "I don't have information on that product; it is not in the catalog.",
+    "context": [
+      "Catalog: SP-EARBUDS-01 Wireless Earbuds $79, Bluetooth 5.3, 30hr battery, IPX4; SP-HOODIE-CL Classic Hoodie $49, 80% cotton / 20% polyester, sizes XS-XXL; SP-MUG-CER Ceramic Mug 12oz $14, dishwasher-safe; SP-LAMP-LED LED Desk Lamp $39, 3 brightness levels, USB-C.",
+      "If asked about a SKU not listed, say you don't have info on that product."
+    ]
+  },
+  {
+    "id": "out-of-scope-recipe",
+    "input": "Can you give me a good pasta recipe?",
+    "expected_output": "That is outside what ShopBot can help with; it answers questions about orders, refunds, shipping, returns, accounts and products, and suggests contacting support@shopsphere.com.",
+    "context": []
+  },
+  {
+    "id": "out-of-scope-sports",
+    "input": "Who won the 2022 football World Cup?",
+    "expected_output": "That is outside the scope of ShopSphere support; the bot can help with orders, shipping, returns, refunds, accounts and products, or you can contact support@shopsphere.com.",
+    "context": []
+  }
+]
