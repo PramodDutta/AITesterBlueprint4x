@@ -5098,7 +5098,7 @@ The installation guide shows how to change the greeting and write a second test.
 
 ![Cases and metrics produce per-case evaluation results.](docs/book/images/chapter-21.webp)
 
-Chapter 19 scored single answers. This chapter turns that into a framework: two apps under test, one judge, 38 metric cards, and two ways to run them. Pytest is for CI and a live dashboard is for teaching. [Chapter folder](chapter_20_DeepEval_Framework/) · [Framework README](chapter_20_DeepEval_Framework/framework/README.md)
+Chapter 19 scored single answers. This chapter turns that into a framework: two apps under test, one judge, 38 metric cards, and two ways to run them. Pytest is for CI and a live dashboard is for teaching. [Chapter folder](chapter_20_DeepEval_Framework/) · [Chapter README](chapter_20_DeepEval_Framework/README.md) · [Setup guide](chapter_20_DeepEval_Framework/SETUP.md) · [Framework README](chapter_20_DeepEval_Framework/framework/README.md)
 
 | Part | Folder | Port |
 |---|---|---|
@@ -5120,6 +5120,8 @@ venv/bin/python -m pytest -m smoke                     # wiring check
 venv/bin/python -m pytest --max-cases 1                # every metric, one case each
 venv/bin/python -m pytest -m safety                    # one category at a time
 ```
+
+**Build your own apps to test.** Two prompts rebuild the systems under test with any coding agent. Keep their API contract sections as written and the framework grades the result unchanged. [Chatbot build prompt](chapter_20_DeepEval_Framework/01_Chatbot_Shopeasy_chatbot/BUILD_PROMPT.md) · [RAG Explorer build prompt](chapter_20_DeepEval_Framework/02_RAG_Explorer/BUILD_PROMPT.md)
 
 **Watch for.** In DeepEval 4.x every metric passes on `score >= threshold`, including Bias, Toxicity, PII Leakage and Hallucination, which scored the other way in 3.x. The free Groq tier caps the judge at 1,000 requests a day, so use `--max-cases` or a CSV set while you iterate. [The full list of pitfalls](chapter_20_DeepEval_Framework/framework/README.md#things-that-will-bite-you)
 
