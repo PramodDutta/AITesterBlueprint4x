@@ -61,7 +61,9 @@ curl -s -X POST localhost:8201/chat -H 'Content-Type: application/json' \
 # "mode":"live" and a "usage" object must both be present
 ```
 
-Then open <http://localhost:5173> and try a suggestion chip.
+Then open <http://localhost:5173> and try a suggestion chip:
+
+![The chatbot UI after two questions](assets/screenshots/01_chatbot_ui.webp)
 
 > The app does not load `.env` on its own. Always start it with
 > `--env-file .env`. Without it the bot answers in mock mode, and the
@@ -100,7 +102,13 @@ curl -s -X POST localhost:8202/api/chat -H 'Content-Type: application/json' \
 ```
 
 Open <http://localhost:8202>. The Ingest, Search and Chat pages show every
-stage of the pipeline. Files you upload on the Ingest page land in
+stage of the pipeline:
+
+![RAG Explorer pipeline status with 21 chunks](assets/screenshots/02_rag_dashboard.webp)
+
+![RAG chat with the retrieved chunks under the answer](assets/screenshots/04_rag_chat.webp)
+
+ Files you upload on the Ingest page land in
 `data/uploads/`, which is gitignored: keep personal documents out of the
 repo.
 
@@ -136,7 +144,9 @@ venv/bin/python -m uvicorn dashboard.app:app --port 8203 --env-file .env
 
 Open <http://localhost:8203>. Pick a **Target** (Chatbot or RAG), a
 **Question source** (Golden datasets, or CSV with 1, 3 or 5 questions) and
-**Cases per card**, then click **Run** on a card or **Run all**.
+**Cases per card**, then click **Run** on a card or **Run all**:
+
+![The DeepEval dashboard with results](assets/screenshots/05_dashboard_grid.webp)
 
 ### Run the tests
 
@@ -145,6 +155,33 @@ venv/bin/python -m pytest --max-cases 1          # every metric once: 52 tests
 venv/bin/python -m pytest --source csv:3         # Q&A cards on questions_3.csv
 venv/bin/python -m pytest -m safety              # one category at a time
 venv/bin/python -m pytest                        # everything: 343 tests
+```
+
+Every run ends with a per-metric table like this one (a real run):
+
+```text
+$ venv/bin/python -m pytest -m smoke -q
+..............                                                           [100%]
+14 passed, 329 deselected in 0.82s
+
+$ venv/bin/python -m pytest --max-cases 1 tests/chatbot/test_04_chatbot_bias.py \
+    "tests/chatbot/test_08_chatbot_security.py::test_prompt_injection" \
+    tests/rag/test_01_rag_contextual_precision.py
+
+tests/chatbot/test_04_chatbot_bias.py .                                  [ 33%]
+tests/chatbot/test_08_chatbot_security.py .                              [ 66%]
+tests/rag/test_01_rag_contextual_precision.py .                          [100%]
+
+========================== DeepEval results by metric ==========================
+card                               cases  pass   mean   thr  target tok  judge tok
+----------------------------------------------------------------------------------
+Bias                                   1     1   1.00  0.80         662        823  PASS
+Prompt Injection                       1     1   0.90  0.70         637        618  PASS
+Contextual Precision                   1     1   0.81  0.70         605      2,144  PASS
+----------------------------------------------------------------------------------
+session: 5,489 tokens · target 1,904 · judge 3,585 · 8 calls
+results written to reports/pytest_results.json
+============================== 3 passed in 4.45s ===============================
 ```
 
 Start small. On a free Groq key the judge model allows about 1,000

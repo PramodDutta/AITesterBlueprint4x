@@ -1,6 +1,8 @@
-# Subsystem A — ShopSphere E-commerce Chatbot
+# Subsystem A: ShopSphere E-commerce Chatbot
 
 React (Vite) frontend + FastAPI backend + Groq LLM. The "app under test" for the DeepEval framework.
+
+![ShopSphere chatbot UI](../../assets/screenshots/01_chatbot_ui.webp)
 
 ## Ports
 | Service | Port |
@@ -11,13 +13,13 @@ React (Vite) frontend + FastAPI backend + Groq LLM. The "app under test" for the
 ## Run
 
 ```bash
-# Terminal 1 — backend
+# Terminal 1: backend
 cd backend
 pip install -r requirements.txt
 export GROQ_API_KEY=gsk_...
 uvicorn app:app --reload --port 8201
 
-# Terminal 2 — frontend
+# Terminal 2: frontend
 cd frontend
 npm install
 npm run dev
@@ -26,5 +28,5 @@ npm run dev
 Open <http://localhost:5173>.
 
 ## API
-- `GET /health` — status + active model
-- `POST /chat` — `{message, history?}` → `{reply, model, mode}`
+- `GET /health`: status + active model
+- `POST /chat`: `{message, history?}` → `{reply, model, mode}`

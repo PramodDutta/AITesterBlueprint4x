@@ -5100,6 +5100,8 @@ The installation guide shows how to change the greeting and write a second test.
 
 Chapter 19 scored single answers. This chapter turns that into a framework: two apps under test, one judge, 38 metric cards, and two ways to run them. Pytest is for CI and a live dashboard is for teaching. [Chapter folder](chapter_20_DeepEval_Framework/) · [Chapter README](chapter_20_DeepEval_Framework/README.md) · [Setup guide](chapter_20_DeepEval_Framework/SETUP.md) · [Framework README](chapter_20_DeepEval_Framework/framework/README.md)
 
+![The DeepEval dashboard grading the chatbot and RAG pipeline](chapter_20_DeepEval_Framework/assets/screenshots/05_dashboard_grid.webp)
+
 | Part | Folder | Port |
 |---|---|---|
 | Subsystem A: ShopSphere chatbot (React + FastAPI + Groq) | [01_Chatbot_Shopeasy_chatbot](chapter_20_DeepEval_Framework/01_Chatbot_Shopeasy_chatbot/01_chatbot/) | 8201 (UI 5173) |

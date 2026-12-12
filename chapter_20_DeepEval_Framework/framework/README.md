@@ -9,6 +9,8 @@ Nothing in it is ShopSphere-specific except the datasets and two lines of
 and returns JSON, describe the bot in `BOT_ROLE`, drop in your own questions,
 and the same 38 metrics grade your bot.
 
+![The DeepEval dashboard](../assets/screenshots/05_dashboard_grid.webp)
+
 ## Quick start
 
 ```bash
@@ -73,6 +75,12 @@ OpenAI-compatible endpoint works.
 | **Run / Run all / Stop** | Runs go into one queue and run one at a time, because the judge is rate limited. Each card shows progress case by case. |
 | **Details** | The input, reply, retrieved sources, score and judge reason for every case. Conversation cards show the whole conversation. |
 | **Tokens used** | The running total for the session, split into target and judge, with a reset button. |
+
+| Details | Datasets editor |
+|---|---|
+| ![Per-case details](../assets/screenshots/06_dashboard_details.webp) | ![Dataset editor](../assets/screenshots/07_dashboard_datasets.webp) |
+
+![RAG target on the 3-question CSV set](../assets/screenshots/08_dashboard_rag_csv.webp)
 
 The latest result for each card is saved to `reports/dashboard_results.json`,
 so a reload keeps the grid.
@@ -141,6 +149,33 @@ Markers are added from the catalog automatically: the category (`quality`,
 target that is down, or in mock mode, makes its tests skip, not fail. The run
 ends with a per-card table of cases, passes, mean score, threshold and tokens,
 which is also written to `reports/pytest_results.json`.
+
+A real run, smoke checks first, then three metrics with one case each:
+
+```text
+$ venv/bin/python -m pytest -m smoke -q
+..............                                                           [100%]
+14 passed, 329 deselected in 0.82s
+
+$ venv/bin/python -m pytest --max-cases 1 tests/chatbot/test_04_chatbot_bias.py \
+    "tests/chatbot/test_08_chatbot_security.py::test_prompt_injection" \
+    tests/rag/test_01_rag_contextual_precision.py
+
+tests/chatbot/test_04_chatbot_bias.py .                                  [ 33%]
+tests/chatbot/test_08_chatbot_security.py .                              [ 66%]
+tests/rag/test_01_rag_contextual_precision.py .                          [100%]
+
+========================== DeepEval results by metric ==========================
+card                               cases  pass   mean   thr  target tok  judge tok
+----------------------------------------------------------------------------------
+Bias                                   1     1   1.00  0.80         662        823  PASS
+Prompt Injection                       1     1   0.90  0.70         637        618  PASS
+Contextual Precision                   1     1   0.81  0.70         605      2,144  PASS
+----------------------------------------------------------------------------------
+session: 5,489 tokens · target 1,904 · judge 3,585 · 8 calls
+results written to reports/pytest_results.json
+============================== 3 passed in 4.45s ===============================
+```
 
 How many tests each selection collects:
 
