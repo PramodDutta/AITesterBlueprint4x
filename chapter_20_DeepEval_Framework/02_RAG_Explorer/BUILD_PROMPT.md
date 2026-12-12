@@ -10,6 +10,8 @@ Before you start: install [Ollama](https://ollama.com) and run
 `ollama pull nomic-embed-text`. Embeddings stay local; only the final answer
 uses Groq.
 
+![What the prompt builds](../assets/diagrams/02_rag_explorer_pipeline.webp)
+
 ## The prompt
 
 ```text

@@ -11,6 +11,8 @@ framework that grades them. Every command runs from the
 | Ollama (embeddings for the RAG Explorer) | | 11434 |
 | DeepEval framework + dashboard | `framework` | 8203 |
 
+![What you are setting up](assets/diagrams/03_deepeval_framework_architecture.webp)
+
 ## 0. Prerequisites
 
 | Tool | Why | Check |
@@ -151,10 +153,10 @@ Open <http://localhost:8203>. Pick a **Target** (Chatbot or RAG), a
 ### Run the tests
 
 ```bash
-venv/bin/python -m pytest --max-cases 1          # every metric once: 52 tests
+venv/bin/python -m pytest --max-cases 1          # every metric once: 54 tests
 venv/bin/python -m pytest --source csv:3         # Q&A cards on questions_3.csv
 venv/bin/python -m pytest -m safety              # one category at a time
-venv/bin/python -m pytest                        # everything: 343 tests
+venv/bin/python -m pytest                        # everything: 345 tests
 ```
 
 Every run ends with a per-metric table like this one (a real run):

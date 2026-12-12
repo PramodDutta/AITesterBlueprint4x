@@ -6,6 +6,8 @@ Change the business, policies and catalog to make the bot your own; keep the
 **API contract** section as written, because the DeepEval framework in
 [`../framework`](../framework/) depends on it.
 
+![What the prompt builds](../assets/diagrams/01_chatbot_architecture.webp)
+
 ## The prompt
 
 ```text

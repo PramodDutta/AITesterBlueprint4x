@@ -6,6 +6,8 @@ A complete, locally-runnable RAG pipeline showcasing every stage:
 ingest → chunk → embed (Nomic via Ollama) → store (ChromaDB) → retrieve → answer (Groq)
 ```
 
+![RAG Explorer pipeline](../../assets/diagrams/02_rag_explorer_pipeline.webp)
+
 | Pipeline dashboard | Search | Chat |
 |---|---|---|
 | ![Dashboard](../../assets/screenshots/02_rag_dashboard.webp) | ![Search](../../assets/screenshots/03_rag_search.webp) | ![Chat](../../assets/screenshots/04_rag_chat.webp) |

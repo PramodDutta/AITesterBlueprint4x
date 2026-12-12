@@ -2,6 +2,8 @@
 
 React (Vite) frontend + FastAPI backend + Groq LLM. The "app under test" for the DeepEval framework.
 
+![Chatbot architecture](../../assets/diagrams/01_chatbot_architecture.webp)
+
 ![ShopSphere chatbot UI](../../assets/screenshots/01_chatbot_ui.webp)
 
 ## Ports

@@ -17,7 +17,30 @@ step.
 
 ![The DeepEval dashboard grading the chatbot and the RAG pipeline](assets/screenshots/05_dashboard_grid.webp)
 
-## How the pieces fit
+## Architecture
+
+The framework sits between its inputs (golden datasets, CSV question sets,
+the attack library) and the two systems under test. It asks each system a
+question, hands the reply to the judge, and reports the verdict through
+pytest or the dashboard.
+
+![DeepEval framework architecture](assets/diagrams/03_deepeval_framework_architecture.webp)
+
+Every card on the dashboard and every pytest case goes through the same five
+steps:
+
+![How one test case is scored](assets/diagrams/04_evaluation_flow.webp)
+
+| Subsystem A: the chatbot | Subsystem B: the RAG Explorer |
+|---|---|
+| ![Chatbot architecture](assets/diagrams/01_chatbot_architecture.webp) | ![RAG Explorer pipeline](assets/diagrams/02_rag_explorer_pipeline.webp) |
+
+The chatbot keeps everything it knows in its system prompt, so its
+Faithfulness card takes ground truth from the goldens. The RAG Explorer
+returns the chunks it retrieved with every answer, and the retrieval metrics
+grade exactly those chunks.
+
+## How the pieces fit (text version)
 
 ```
   questions (golden JSON  or  CSV sets of 1 / 3 / 5)
