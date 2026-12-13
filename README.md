@@ -31,8 +31,9 @@ Read the illustrated lesson in each chapter, try the question or exercise, then 
 | Build from an issue tracker | [Ticket readiness](#chapter-07-ai-agents), then [n8n](#chapter-08-n8n-agents) or [Langflow](#chapter-09-langflow) | Follow an issue key from the input through to the evidence in the result. |
 | Investigate an unsupported answer | [RAG Explorer](#chapter-10-rag-basics), then [QABuddy](#chapter-12-qabuddy-hybrid-rag-for-qa) | Inspect the retrieved passages before changing the generation prompt. |
 | Evaluate an assistant someone else built | [LLM evaluation](#chapter-18-why-evaluate-llms), then [the chatbot and voice exercises](#evaluate-a-model-a-chatbot-and-a-voice-agent) | Score an observed reply against independently supplied context. |
+| Trace a browser test step by step | [LangGraph and Playwright](#chapter-21-ai-agents-with-langgraph) | See which node checks the login error and which one closes Chromium. |
 
-**Choose the environment for the exercise.** The root Python project uses Python 3.13 or newer and `uv`. Chapter 19 has its own Python 3.12 setup and lockfile. Streamlit applications list their dependencies in their chapter, Java examples use Maven, and the front ends have their own Node manifests. A fixture, a recorded demo and a live provider call have different setup requirements. Each chapter identifies the path it uses. [Root project](pyproject.toml) · [DeepEval setup](chapter_19_DeepEval_Basics/install.md)
+**Choose the environment for the exercise.** The root Python project uses Python 3.13 or newer and `uv`. Chapters 19 and 21 each have their own Python 3.12 environment and lockfile. Streamlit applications list their dependencies in their chapter, Java examples use Maven, and the front ends have their own Node manifests. A fixture, a recorded demo and a live provider call have different setup requirements. Each chapter identifies the path it uses. [Root project](pyproject.toml) · [DeepEval setup](chapter_19_DeepEval_Basics/install.md) · [LangGraph setup](chapter_21_AI_Agent_LangGraph/setup.md)
 
 **First experiment.** From the root, run this with Python 3. The script asks for three integers and prints `12`. Repeat it with a tie for the maximum. Before reading the implementation, write down one example that would distinguish comparing numbers from comparing strings. [Exercise 46](chapter_15_Python_PyTest/ex_06_Conditions/46.py)
 
@@ -5015,7 +5016,7 @@ The real `.env` is gitignored.
 
 ## Part V · Evaluation and next steps
 
-Choose the quality you want to measure, run a deterministic check, then evaluate text and spoken answers. The final two chapters are design exercises for the reserved course folders.
+Choose the quality you want to measure, run a deterministic check, then evaluate text and spoken answers. Chapter 20 brings those checks into a DeepEval framework. Chapter 21 uses LangGraph to run a browser test one step at a time.
 
 ### Chapter 18: Why Evaluate LLMs?
 
@@ -5131,11 +5132,45 @@ venv/bin/python -m pytest -m safety                    # one category at a time
 
 ### Chapter 21: AI Agents with LangGraph
 
+Two scripts print `'status': 'passed'`. Which one actually checked the login page? Follow the **state** through each graph to find out. A **node** is a Python function that returns updates to the state. An **edge** tells LangGraph which node runs next.
+
+| Example | What to look for |
+|---|---|
+| [01 · Hello World](chapter_21_AI_Agent_LangGraph/test_01_helloworld_langGraph.py) | The `greet` node reads `tester` and adds `greeting`. The script prints the greeting and the graph's Mermaid code. |
+| [02 · Linear pipeline](chapter_21_AI_Agent_LangGraph/test_02_linear_pipeline.py) | Watch `setup → execute → teardown` update the state. The simulated `execute` node always returns `passed`. |
+| [03 · Live Playwright pipeline](chapter_21_AI_Agent_LangGraph/test_03_linear_pipeline_playwright.py) | Chromium opens [VWO](https://app.vwo.com/). Playwright checks that the login error is hidden, clicks **Sign in** with both fields empty, then checks that the error appears. |
+
+From the repository root, set up the chapter and run the first two examples. None of the three examples needs an API key.
+
+```sh
+cd chapter_21_AI_Agent_LangGraph
+uv sync --locked
+uv run --locked python test_01_helloworld_langGraph.py
+uv run --locked python test_02_linear_pipeline.py
+```
+
+Stay in the chapter folder for the live test. It needs a desktop session and internet access. Install Chromium once, then run example 03 whenever you want to watch the test.
+
+```sh
+uv run --locked playwright install chromium --no-shell
+uv run --locked python test_03_linear_pipeline_playwright.py
+```
+
+A successful run prints these updates. The test passes when VWO rejects the empty form. The last line confirms that Chromium closed.
+
+```text
+setup     changed -> {'browser': 'chromium'}
+execute   changed -> {'status': 'passed'}
+teardown  changed -> {'cleaned_up': True}
+```
+
+**Why does the browser open only once?** Example 02 calls `stream()` to show each update, then `invoke()` to get the final state. Each call runs the graph. Example 03 collects the updates from a single `stream()` call so the form is submitted only once.
+
+[Chapter folder](chapter_21_AI_Agent_LangGraph/) · [Setup guide](chapter_21_AI_Agent_LangGraph/setup.md) · [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
+
+**Try a graph with a branch.** Sketch the [Chapter 17 review flow](chapter_17_AI_Agent_LangChain/16_Multi_Story_QA_Pipeline_UI.py). A reviewer can approve a test plan or send it back for revision. Where would you store the revised plan, and which edge would keep an unapproved plan from running?
+
 ![A review can send a draft through a revision loop.](docs/book/images/chapter-20.webp)
-
-**Concept preview.** The LangGraph folder currently holds a placeholder. Use the multi-story review flow from Chapter 17 as a paper exercise. A graph gives names to the current state, the work done at each node and the conditions that choose the next node. Sketch three states for a test plan: drafted, awaiting review and approved. A request for changes sends the plan back to drafting. Approval makes it eligible for execution. [Chapter folder](chapter_21_AI_Agent_LangGraph/) · [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
-
-**Check your sketch.** Trace a reviewer asking for a revision. Where is the updated plan stored, and which transition prevents the old version from running? Compare the sketch with the approval step already implemented in the multi-story UI. [Working review flow](chapter_17_AI_Agent_LangChain/16_Multi_Story_QA_Pipeline_UI.py)
 
 [Back to contents](#contents)
 
