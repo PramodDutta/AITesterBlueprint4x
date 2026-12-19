@@ -19,7 +19,7 @@ class State(TypedDict, total=False):
 
 def run_pipeline(playwright: Playwright) -> State:
     # Keep the live browser out of the graph's printable state.
-    browser: Browser
+    browser: Browser | None = None
 
     def setup(state: State) -> dict:
         nonlocal browser
@@ -27,6 +27,7 @@ def run_pipeline(playwright: Playwright) -> State:
         return {"browser": browser.browser_type.name}
 
     def execute(state: State) -> dict:
+        assert browser is not None, "setup must launch Chromium before execute"
         try:
             page = browser.new_page()
             page.goto(LOGIN_URL, wait_until="domcontentloaded")
@@ -46,6 +47,7 @@ def run_pipeline(playwright: Playwright) -> State:
             return {"status": "failed", "error": str(exc)}
 
     def teardown(state: State) -> dict:
+        assert browser is not None, "setup must launch Chromium before teardown"
         browser.close()
         return {"cleaned_up": not browser.is_connected()}
 
@@ -53,6 +55,7 @@ def run_pipeline(playwright: Playwright) -> State:
     builder.add_node("setup", setup)
     builder.add_node("execute", execute)
     builder.add_node("teardown", teardown)
+
     builder.add_edge(START, "setup")
     builder.add_edge("setup", "execute")
     builder.add_edge("execute", "teardown")

@@ -1,0 +1,38 @@
+[
+  {
+    "test_name": "add_backpack_to_cart",
+    "status": "passed",
+    "attempts": [
+      {
+        "status": "passed"
+      }
+    ]
+  },
+  {
+    "test_name": "sort_prices_low_to_high",
+    "status": "failed",
+    "attempts": [
+      {
+        "status": "failed",
+        "error": "Expected low to high, got $29.99, $9.99, $15.99, $49.99, $7.99, $15.99"
+      },
+      {
+        "status": "failed",
+        "error": "Expected low to high, got $29.99, $9.99, $15.99, $49.99, $7.99, $15.99"
+      }
+    ]
+  },
+  {
+    "test_name": "slow_login",
+    "status": "flaky",
+    "attempts": [
+      {
+        "status": "failed",
+        "error": "performance_glitch_user did not reach Products within 1500 ms"
+      },
+      {
+        "status": "passed"
+      }
+    ]
+  }
+]

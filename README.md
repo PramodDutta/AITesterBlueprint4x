@@ -31,7 +31,7 @@ Read the illustrated lesson in each chapter, try the question or exercise, then 
 | Build from an issue tracker | [Ticket readiness](#chapter-07-ai-agents), then [n8n](#chapter-08-n8n-agents) or [Langflow](#chapter-09-langflow) | Follow an issue key from the input through to the evidence in the result. |
 | Investigate an unsupported answer | [RAG Explorer](#chapter-10-rag-basics), then [QABuddy](#chapter-12-qabuddy-hybrid-rag-for-qa) | Inspect the retrieved passages before changing the generation prompt. |
 | Evaluate an assistant someone else built | [LLM evaluation](#chapter-18-why-evaluate-llms), then [the chatbot and voice exercises](#evaluate-a-model-a-chatbot-and-a-voice-agent) | Score an observed reply against independently supplied context. |
-| Trace a browser test step by step | [LangGraph and Playwright](#chapter-21-ai-agents-with-langgraph) | See which node checks the login error and which one closes Chromium. |
+| Trace a browser test step by step | [LangGraph and Playwright](#chapter-21-ai-agents-with-langgraph) | Follow a login check through Chromium, then see why a test that passed on retry goes to quarantine. |
 
 **Choose the environment for the exercise.** The root Python project uses Python 3.13 or newer and `uv`. Chapters 19 and 21 each have their own Python 3.12 environment and lockfile. Streamlit applications list their dependencies in their chapter, Java examples use Maven, and the front ends have their own Node manifests. A fixture, a recorded demo and a live provider call have different setup requirements. Each chapter identifies the path it uses. [Root project](pyproject.toml) · [DeepEval setup](chapter_19_DeepEval_Basics/install.md) · [LangGraph setup](chapter_21_AI_Agent_LangGraph/setup.md)
 
@@ -5016,7 +5016,7 @@ The real `.env` is gitignored.
 
 ## Part V · Evaluation and next steps
 
-Choose the quality you want to measure, run a deterministic check, then evaluate text and spoken answers. Chapter 20 brings those checks into a DeepEval framework. Chapter 21 uses LangGraph to run a browser test one step at a time.
+Choose the quality you want to measure, run a deterministic check, then evaluate text and spoken answers. Chapter 20 brings those checks into a DeepEval framework. In Chapter 21, LangGraph runs a browser test, routes the results of a Playwright suite and controls a retry loop.
 
 ### Chapter 18: Why Evaluate LLMs?
 
@@ -5132,6 +5132,8 @@ venv/bin/python -m pytest -m safety                    # one category at a time
 
 ### Chapter 21: AI Agents with LangGraph
 
+![Playwright opens Chromium during setup, checks the login error during execution and closes the browser during teardown.](chapter_21_AI_Agent_LangGraph/assets/diagrams/01_browser_pipeline.webp)
+
 Two scripts print `'status': 'passed'`. Which one actually checked the login page? Follow the **state** through each graph to find out. A **node** is a Python function that returns updates to the state. An **edge** tells LangGraph which node runs next.
 
 | Example | What to look for |
@@ -5139,17 +5141,24 @@ Two scripts print `'status': 'passed'`. Which one actually checked the login pag
 | [01 · Hello World](chapter_21_AI_Agent_LangGraph/test_01_helloworld_langGraph.py) | The `greet` node reads `tester` and adds `greeting`. The script prints the greeting and the graph's Mermaid code. |
 | [02 · Linear pipeline](chapter_21_AI_Agent_LangGraph/test_02_linear_pipeline.py) | Watch `setup → execute → teardown` update the state. The simulated `execute` node always returns `passed`. |
 | [03 · Live Playwright pipeline](chapter_21_AI_Agent_LangGraph/test_03_linear_pipeline_playwright.py) | Chromium opens [VWO](https://app.vwo.com/). Playwright checks that the login error is hidden, clicks **Sign in** with both fields empty, then checks that the error appears. |
+| [04 · Conditional edges](chapter_21_AI_Agent_LangGraph/test_04_Conditonal_Edges.py) | Give the graph three sample results. For each one, `route_by_status` selects a single action. |
+| [05 · TTA Cart with Playwright](chapter_21_AI_Agent_LangGraph/test_05_Real_TTA_Cart_with_Conditional_Edge.py) | Run three live checks, read their attempt history from `result.json` and reuse the router from example 04. |
+| [06 · Retry loop](chapter_21_AI_Agent_LangGraph/test_06_Loop_Retry.py) | Watch a conditional edge send a simulated failure back to `run_test` until the test passes or uses all three attempts. |
 
-From the repository root, set up the chapter and run the first two examples. None of the three examples needs an API key.
+#### Run the examples
+
+Start at the repository root. Chapter 21 uses Python 3.12 and its own lockfile. All six examples run without API keys. Try the four local examples first.
 
 ```sh
 cd chapter_21_AI_Agent_LangGraph
 uv sync --locked
 uv run --locked python test_01_helloworld_langGraph.py
 uv run --locked python test_02_linear_pipeline.py
+uv run --locked python test_04_Conditonal_Edges.py
+uv run --locked python test_06_Loop_Retry.py
 ```
 
-Stay in the chapter folder for the live test. It needs a desktop session and internet access. Install Chromium once, then run example 03 whenever you want to watch the test.
+Stay in the chapter folder for the live tests. Install Chromium once, then run example 03 with internet access and a desktop session.
 
 ```sh
 uv run --locked playwright install chromium --no-shell
@@ -5166,7 +5175,45 @@ teardown  changed -> {'cleaned_up': True}
 
 **Why does the browser open only once?** Example 02 calls `stream()` to show each update, then `invoke()` to get the final state. Each call runs the graph. Example 03 collects the updates from a single `stream()` call so the form is submitted only once.
 
-[Chapter folder](chapter_21_AI_Agent_LangGraph/) · [Setup guide](chapter_21_AI_Agent_LangGraph/setup.md) · [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
+#### Follow a TTA Cart result through the graph
+
+What if the last attempt passed, but the first one timed out? A **conditional edge** lets the graph choose a different action for a test that needed a retry.
+
+![Each row of result.json follows one branch. Passed prints a Slack demo, failed prints a Jira demo and flaky prints a quarantine notice.](chapter_21_AI_Agent_LangGraph/assets/diagrams/02_tta_cart_routing.webp)
+
+From the Chapter 21 folder, run example 05 and inspect the report. Omit `--headed` to run without a visible window.
+
+```sh
+uv run --locked python test_05_Real_TTA_Cart_with_Conditional_Edge.py --headed
+cat "Playwright Framework Python/output/playwright/result.json"
+```
+
+The [Playwright runner](chapter_21_AI_Agent_LangGraph/Playwright%20Framework%20Python/run_tests.py) runs [three checks](chapter_21_AI_Agent_LangGraph/Playwright%20Framework%20Python/cart_tests.py) on [TTA Cart](https://app.thetestingacademy.com/playwright/ttacart/). It retries a failed check once in a fresh browser context. Example 05 reads the report, invokes the graph once per test and prints the Mermaid source. The Slack alert, Jira ticket and quarantine notice are console messages only.
+
+Here is what happened in the [recorded run](chapter_21_AI_Agent_LangGraph/assets/tta-cart-result.json).
+
+| Check | Attempts | Result and action |
+|---|---|---|
+| Add a backpack as `standard_user` | Passed | **Passed** · The backpack appeared in the cart. The graph printed the Slack alert. |
+| Sort prices low to high as `problem_user` | Failed → failed | **Failed** · The list started with `$29.99` before `$9.99` both times. The Jira message included the prices. |
+| Log in as `performance_glitch_user` | Failed → passed | **Flaky** · The Products page missed the 1.5-second deadline, then appeared within the 12-second retry window. The graph printed a quarantine notice. |
+
+**Why did the command exit with code `1`?** The price check failed twice. Example 05 processes all three results before returning the runner's exit code. A future run can take different branches if the site changes.
+
+#### Move the retry into LangGraph
+
+In example 05, the Playwright runner handles retries before LangGraph sees the results. In example 06, the graph chooses whether to try again. The `next_step` function sends a failure back to `run_test` while `attempts < MAX_ATTEMPTS`. A pass or the third attempt leads to `report`.
+
+```text
+Attempt 1 failed
+Attempt 2 failed
+Attempt 3 passed
+Flaky
+```
+
+**Try it.** In example 06, change the third simulated outcome to `"failed"`. Predict the verdict, then run the script again. Which condition prevents a fourth attempt?
+
+[Chapter folder](chapter_21_AI_Agent_LangGraph/) · [Setup guide](chapter_21_AI_Agent_LangGraph/setup.md) · [Codex illustrations and prompts](chapter_21_AI_Agent_LangGraph/assets/diagrams/) · [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
 
 **Try a graph with a branch.** Sketch the [Chapter 17 review flow](chapter_17_AI_Agent_LangChain/16_Multi_Story_QA_Pipeline_UI.py). A reviewer can approve a test plan or send it back for revision. Where would you store the revised plan, and which edge would keep an unapproved plan from running?
 

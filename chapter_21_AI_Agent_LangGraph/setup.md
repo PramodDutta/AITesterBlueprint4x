@@ -68,6 +68,72 @@ execute   changed -> {'status': 'passed'}
 teardown  changed -> {'cleaned_up': True}
 ```
 
+## Run test_05 with real TTA Cart results
+
+From the repository root, enter the chapter folder. Skip this step if you're
+already in Chapter 21.
+
+```sh
+cd chapter_21_AI_Agent_LangGraph
+```
+
+On a fresh checkout, install the dependencies and Chromium once. Skip these
+commands if you already set up example 03.
+
+```sh
+uv sync --locked
+uv run --locked playwright install chromium --no-shell
+```
+
+### Run all three tests and the LangGraph workflow
+
+This is the command used for the live run in a visible Chromium window.
+
+```sh
+uv run --locked python test_05_Real_TTA_Cart_with_Conditional_Edge.py --headed
+```
+
+To run the same workflow without opening a browser window, omit `--headed`.
+
+```sh
+uv run --locked python test_05_Real_TTA_Cart_with_Conditional_Edge.py
+```
+
+[test_05](test_05_Real_TTA_Cart_with_Conditional_Edge.py) starts the
+[Playwright runner](Playwright%20Framework%20Python/run_tests.py) to test
+[TTA Cart](https://app.thetestingacademy.com/playwright/ttacart/). It reads
+the runner's JSON report and calls `route_by_status` from
+[test_04](test_04_Conditonal_Edges.py) once per test. You don't need to run
+`test_04` separately.
+
+### Check the results
+
+To see each attempt and any errors from the latest run, use this command.
+
+```sh
+cat "Playwright Framework Python/output/playwright/result.json"
+```
+
+| Live check | Expected result on the demo site | Console action |
+| --- | --- | --- |
+| Add a backpack as `standard_user` | Passed on the first try | Slack alert |
+| Sort prices low to high as `problem_user` | Failed twice because the prices stay out of order | Jira message with the observed prices |
+| Sign in as `performance_glitch_user` | Flaky if login succeeds only on retry | Quarantine notice |
+
+The runner gives login 1.5 seconds on the first attempt and 12 seconds on a
+fresh retry. Actual outcomes determine the branches. All notifications are
+printed locally. A failed test gives exit code `1` after the actions and Mermaid
+diagram have printed.
+
+### Optional Playwright-only run
+
+This command runs the three browser checks and replaces the JSON report.
+It skips the LangGraph actions. Set `TTA_CART_URL` to override the default login URL.
+
+```sh
+uv run --locked python "Playwright Framework Python/run_tests.py"
+```
+
 ## Upgrade LangGraph
 
 To upgrade just LangGraph and update the chapter's lockfile, run this from the
