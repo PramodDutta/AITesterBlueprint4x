@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run API Test with Custom Reporter</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #222; }
+    pre  { background: #f4f4f4; padding: 1rem; overflow-x: auto; border-radius: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    h1, h2, h3 { line-height: 1.25; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+<h1>Run the ping API test with the custom reporter</h1>
+
+<pre><code>BASE_URL=https://restful-booker.herokuapp.com npx playwright test src/tests/apiTests/01_restfulbooker_raw/01_basic_ping.spec.ts --project=chromium --reporter=line,./src/utils/CustomReporter.ts</code></pre>
+
+<p>Tested on 2026-11-05: 1 passed. Report written to <code>tta-report/report_20261105_071833.html</code>, and <code>tta-report/index.html</code> points to the latest run.</p>
+
+<h2>Why each part is there</h2>
+<table>
+  <tr><th>Part</th><th>Purpose</th></tr>
+  <tr><td><code>BASE_URL=...</code></td><td>Required. The test calls <code>/ping</code>, and <code>.env</code> sets <code>BASE_URL</code> to app.thetestingacademy.com. The inline value takes priority over <code>.env</code>.</td></tr>
+  <tr><td><code>--project=chromium</code></td><td>Selects the only project in the config. The test uses no browser, only the <code>request</code> fixture.</td></tr>
+  <tr><td><code>--reporter=line,./src/utils/CustomReporter.ts</code></td><td>Replaces the reporters in the config with these two. The path is relative to the project root.</td></tr>
+</table>
+
+<h2>Gotchas</h2>
+<ul>
+  <li><code>TTA_ENV=api</code> does not work here, because <code>BASE_URL</code> in <code>.env</code> is checked first in <code>resolveBaseURL()</code>.</li>
+  <li>The <code>--reporter</code> flag drops the <code>html</code> reporter from the config, so <code>playwright-report/</code> is not updated.</li>
+</ul>
+
+<h2>Shorter version</h2>
+<p>The config already includes the custom reporter, along with <code>line</code> and <code>html</code>, so this also produces the TTA report:</p>
+<pre><code>BASE_URL=https://restful-booker.herokuapp.com npx playwright test src/tests/apiTests/01_restfulbooker_raw/01_basic_ping.spec.ts</code></pre>
+</body>
+</html>

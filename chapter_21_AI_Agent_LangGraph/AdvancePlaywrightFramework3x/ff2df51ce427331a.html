@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run PUT Test and Open Report</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #222; }
+    pre  { background: #f4f4f4; padding: 1rem; overflow-x: auto; border-radius: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    h1, h2, h3 { line-height: 1.25; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+<h1>Run the PUT API test and open the custom report</h1>
+
+<p>Run from the project root:</p>
+<pre><code>BASE_URL=https://restful-booker.herokuapp.com npx playwright test src/tests/apiTests/01_restfulbooker_raw/04_put_operation.spec.ts --project=chromium --reporter=line,./src/utils/CustomReporter.ts; open tta-report/index.html</code></pre>
+
+<p>Tested on 2026-11-05: 1 passed, all three steps green (auth token, create booking 1178, update booking). Report: <code>tta-report/report_20261105_080309.html</code>.</p>
+</body>
+</html>

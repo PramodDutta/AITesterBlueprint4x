@@ -134,6 +134,81 @@ It skips the LangGraph actions. Set `TTA_CART_URL` to override the default login
 uv run --locked python "Playwright Framework Python/run_tests.py"
 ```
 
+## Run the Flaky Test Analyzer project
+
+[test_Project_Flaky_Analyzer.py](test_Project_Flaky_Analyzer.py) is a LangGraph
+agent that attaches to a Playwright framework. It runs the tests three times,
+compares the builds and writes an HTML dashboard. It uses only the ideas from
+examples 01 to 05. It makes no LLM calls and needs no API key.
+
+You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org) and
+internet access. From the Chapter 21 folder, run this one command.
+
+```sh
+uv run --locked python test_Project_Flaky_Analyzer.py
+```
+
+The first run also installs the framework's npm packages and Chromium. After
+that, three builds take a little over a minute. The last lines print the link to the dashboard.
+
+| Option | What it does |
+| --- | --- |
+| `--builds 5` | Runs the tests five times. The default is 3. |
+| `--analyze-only` | Runs no tests. Reads the saved builds and rebuilds the dashboard. |
+| `--headed` | Shows the browser. |
+| `src/tests/login.spec.ts` | Runs only the spec files you name. |
+| `--framework ../my-project` | Attaches to another Playwright project and runs all its tests. |
+
+### How the agent works
+
+```text
+attach_framework -> run_build_1 -> run_build_2 -> run_build_3 -> read_builds -> triage -> build_dashboard
+        |                                                            ^
+        +----------------------- --analyze-only ---------------------+
+```
+
+The `triage` step calls a second, smaller graph once per test. That graph reuses
+`route_by_status` from [example 04](test_04_Conditonal_Edges.py).
+
+| Results across the builds | Verdict | Next step |
+| --- | --- | --- |
+| Passed every time | Stable pass | None |
+| Failed every time | Real failure | File a bug |
+| Mixed | Flaky | Quarantine it and fix the cause |
+
+The next steps are suggestions on the dashboard. The agent does not file or
+quarantine anything.
+
+### Output files
+
+Each full run replaces everything in `flaky_reports/`.
+
+- `build_1.json`, `build_2.json`, `build_3.json` hold each build's results.
+- `flaky_dashboard.html` shows the totals, the trend lines and every test.
+
+### The deliberately flaky tests
+
+[ttacart-flaky.spec.ts](AdvancePlaywrightFramework3x/src/tests/flakyDemo/ttacart-flaky.spec.ts)
+has three tests that each pass about half the time.
+
+| Test | Why it is flaky |
+| --- | --- |
+| `error_user` adds two products | TTACart ignores about 30% of this user's clicks |
+| Login on a slow network | The page takes 3 to 7 seconds, and the login waits only 5 |
+| A user from the shared pool sorts products | Sorting is broken for one of the two users |
+
+Expect different results on every run. A test that passes half the time still
+gives the same result in all three builds about one time in four, so it can show
+up as a stable pass or a real failure. Run more builds to catch it.
+
+### About the framework folder
+
+`AdvancePlaywrightFramework3x` is a copy of
+[PramodDutta/AdvancePlaywrightFramework3x](https://github.com/PramodDutta/AdvancePlaywrightFramework3x)
+at commit `f5cd18e`, plus the `flakyDemo` folder. If you install its packages
+yourself, use `npm ci --ignore-scripts`. A plain `npm install` changes the Git
+hooks setting of the repository around it.
+
 ## Upgrade LangGraph
 
 To upgrade just LangGraph and update the chapter's lockfile, run this from the

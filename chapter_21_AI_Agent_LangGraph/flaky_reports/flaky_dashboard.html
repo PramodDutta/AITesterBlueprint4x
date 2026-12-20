@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flaky Test Dashboard</title>
+<style>
+:root { color-scheme: light dark; --page:#f6f6f4; --card:#fff; --ink:#191919; --muted:#5f5f5f;
+  --line:#deded9; --passed:#257de0; --flaky:#f2a600; --failed:#d03b3b; --skipped:#8a8a8a; }
+@media (prefers-color-scheme: dark) { :root { --page:#111; --card:#191919; --ink:#efefef;
+  --muted:#a6a6a6; --line:#333; --passed:#338ced; --flaky:#d28e05; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:32px 20px 64px; }
+h1 { margin:0 0 4px; font-size:28px; } h2 { margin:36px 0 4px; font-size:19px; }
+p { margin:0 0 14px; color:var(--muted); max-width:75ch; }
+.tiles, .charts { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+.charts { grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+.tile, figure, .scroll { background:var(--card); border:1px solid var(--line); border-radius:8px; }
+.tile { padding:14px 16px; } .tile span { color:var(--muted); } .tile b { display:block; font-size:34px; line-height:1.2; }
+figure { margin:0; padding:14px 16px 6px; } figcaption { font-weight:600; }
+svg { display:block; width:100%; } .axis { stroke:var(--line); }
+.dot { stroke:var(--card); stroke-width:2; }
+svg text { text-anchor:middle; font-size:12px; fill:var(--muted); } svg .value { font-size:14px; font-weight:600; fill:var(--ink); }
+.scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; }
+th, td { padding:10px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-size:13px; font-weight:600; white-space:nowrap; } tbody tr:last-child td { border-bottom:0; }
+.numbers td { font-variant-numeric:tabular-nums; }
+.file { display:block; color:var(--muted); font-size:13px; }
+.result, .chip { white-space:nowrap; } .result { box-shadow:inset 3px 0 var(--line); }
+.result.passed { box-shadow:inset 3px 0 var(--passed); } .result.failed { box-shadow:inset 3px 0 var(--failed); }
+.result.flaky { box-shadow:inset 3px 0 var(--flaky); }
+.chip { display:inline-block; padding:1px 9px; border:2px solid var(--skipped); border-radius:99px; font-size:13px; font-weight:600; }
+.chip.passed { border-color:var(--passed); } .chip.flaky { border-color:var(--flaky); } .chip.failed { border-color:var(--failed); }
+details { margin-top:6px; font-size:13px; } summary { cursor:pointer; color:var(--muted); }
+pre { margin:6px 0 0; padding:10px; max-width:560px; overflow:auto; background:var(--page); border-radius:6px; white-space:pre-wrap; }
+</style></head><body><main>
+<h1>Flaky Test Dashboard</h1>
+<p>Compared 3 builds of the same code. A test is flaky when its result changed between builds. A flaky test can still give the same result every time by chance and land under Stable pass or Real failure. More builds make that less likely.</p>
+<section class="tiles"><div class="tile"><span>Tests</span><b>12</b></div><div class="tile"><span>✓ Stable pass</span><b>6</b></div><div class="tile"><span>✕ Real failures</span><b>3</b></div><div class="tile"><span>⇄ Flaky</span><b>3</b></div></section>
+<h2>Trend by build</h2>
+<p>Each chart has its own scale, starting at 0.</p>
+<section class="charts"><figure><figcaption>Tests passed</figcaption><svg viewBox="0 0 320 170" role="img" aria-label="Tests passed. Build 1: 8, Build 2: 6, Build 3: 8"><line x1="14" x2="310" y1="136" y2="136" class="axis"/><polyline points="34.0,34.0 162.0,59.5 290.0,34.0" fill="none" stroke="var(--passed)" stroke-width="2"/><g><title>Build 1: 8</title><circle cx="34.0" cy="34.0" r="16" fill="transparent"/><circle cx="34.0" cy="34.0" r="5" fill="var(--passed)" class="dot"/><text x="34.0" y="22.0" class="value">8</text><text x="34.0" y="158" class="tick">Build 1</text></g><g><title>Build 2: 6</title><circle cx="162.0" cy="59.5" r="16" fill="transparent"/><circle cx="162.0" cy="59.5" r="5" fill="var(--passed)" class="dot"/><text x="162.0" y="47.5" class="value">6</text><text x="162.0" y="158" class="tick">Build 2</text></g><g><title>Build 3: 8</title><circle cx="290.0" cy="34.0" r="16" fill="transparent"/><circle cx="290.0" cy="34.0" r="5" fill="var(--passed)" class="dot"/><text x="290.0" y="22.0" class="value">8</text><text x="290.0" y="158" class="tick">Build 3</text></g></svg></figure><figure><figcaption>Flaky failures</figcaption><svg viewBox="0 0 320 170" role="img" aria-label="Flaky failures. Build 1: 1, Build 2: 3, Build 3: 1"><line x1="14" x2="310" y1="136" y2="136" class="axis"/><polyline points="34.0,102.0 162.0,34.0 290.0,102.0" fill="none" stroke="var(--flaky)" stroke-width="2"/><g><title>Build 1: 1</title><circle cx="34.0" cy="102.0" r="16" fill="transparent"/><circle cx="34.0" cy="102.0" r="5" fill="var(--flaky)" class="dot"/><text x="34.0" y="90.0" class="value">1</text><text x="34.0" y="158" class="tick">Build 1</text></g><g><title>Build 2: 3</title><circle cx="162.0" cy="34.0" r="16" fill="transparent"/><circle cx="162.0" cy="34.0" r="5" fill="var(--flaky)" class="dot"/><text x="162.0" y="22.0" class="value">3</text><text x="162.0" y="158" class="tick">Build 2</text></g><g><title>Build 3: 1</title><circle cx="290.0" cy="102.0" r="16" fill="transparent"/><circle cx="290.0" cy="102.0" r="5" fill="var(--flaky)" class="dot"/><text x="290.0" y="90.0" class="value">1</text><text x="290.0" y="158" class="tick">Build 3</text></g></svg></figure><figure><figcaption>Real failures</figcaption><svg viewBox="0 0 320 170" role="img" aria-label="Real failures. Build 1: 3, Build 2: 3, Build 3: 3"><line x1="14" x2="310" y1="136" y2="136" class="axis"/><polyline points="34.0,34.0 162.0,34.0 290.0,34.0" fill="none" stroke="var(--failed)" stroke-width="2"/><g><title>Build 1: 3</title><circle cx="34.0" cy="34.0" r="16" fill="transparent"/><circle cx="34.0" cy="34.0" r="5" fill="var(--failed)" class="dot"/><text x="34.0" y="22.0" class="value">3</text><text x="34.0" y="158" class="tick">Build 1</text></g><g><title>Build 2: 3</title><circle cx="162.0" cy="34.0" r="16" fill="transparent"/><circle cx="162.0" cy="34.0" r="5" fill="var(--failed)" class="dot"/><text x="162.0" y="22.0" class="value">3</text><text x="162.0" y="158" class="tick">Build 2</text></g><g><title>Build 3: 3</title><circle cx="290.0" cy="34.0" r="16" fill="transparent"/><circle cx="290.0" cy="34.0" r="5" fill="var(--failed)" class="dot"/><text x="290.0" y="22.0" class="value">3</text><text x="290.0" y="158" class="tick">Build 3</text></g></svg></figure></section>
+<h2>What happened in each build</h2>
+<div class="scroll"><table class="numbers"><thead><tr><th>Build</th><th>Started</th><th>Duration</th>
+<th>Passed</th><th>Flaky failures</th><th>Real failures</th><th>Pass rate</th></tr></thead>
+<tbody><tr><td><strong>Build 1</strong></td><td>20 Dec 2026, 09:39:55</td><td>25.4s</td><td>8</td><td>1</td><td>3</td><td>67%</td></tr><tr><td><strong>Build 2</strong></td><td>20 Dec 2026, 09:40:21</td><td>22.8s</td><td>6</td><td>3</td><td>3</td><td>50%</td></tr><tr><td><strong>Build 3</strong></td><td>20 Dec 2026, 09:40:44</td><td>22.9s</td><td>8</td><td>1</td><td>3</td><td>67%</td></tr></tbody></table></div>
+<h2>Every test</h2>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Build 1</th><th>Build 2</th><th>Build 3</th><th>Verdict</th><th>Next step</th></tr></thead>
+<tbody><tr><td><strong>error_user adds two products to the cart</strong><span class="file">flakyDemo/ttacart-flaky.spec.ts</span><details><summary>First error</summary><pre>Error: expect(locator).toHaveText(expected) failed
+
+Locator:  locator(&#x27;[data-test=&quot;shopping-cart-badge&quot;]&#x27;)
+Expected: &quot;2&quot;
+Received: &quot;1&quot;
+Timeout:  5000ms
+
+Call log:
+  - Expect &quot;toHaveText&quot; locator(&#x27;[data-test=&quot;shopping-cart-badge&quot;]&#x27;) with timeout 5000ms
+  - waiting for locator(&#x27;[data-test=&quot;shopping-cart-badge&quot;]&#x27;)
+    14 × locator resolved to &lt;span class=&quot;cart-badge&quot; data-test=&quot;shopping-cart-badge&quot;&gt;1&lt;/span&gt;
+       - unexpected value &quot;1&quot;
+
+
+  23 |         await inventoryPage.addToCart(&#x27;tta-fleece-jacket&#x27;);
+  24 |
+&gt; 25 |         await expect(page.locator(&#x27;[data-test=&quot;shopping-cart-badge&quot;]&#x27;)).toHaveText(&#x27;2&#x27;);
+     |                                                                         ^
+  26 |     });
+  27 |
+  28 |     // FLAKY NETWORK: the inventory page takes 3 to 7 seconds to respond, but
+    at src/tests/flakyDemo/ttacart-flaky.spec.ts:25:73</pre></details></td><td class="result failed">✕ Failed</td><td class="result failed">✕ Failed</td><td class="result passed">✓ Passed</td><td><span class="chip flaky">⇄ Flaky</span></td><td>Quarantine it, then fix the cause of the flakiness.</td></tr><tr><td><strong>login reaches the inventory page on a slow network</strong><span class="file">flakyDemo/ttacart-flaky.spec.ts</span><details><summary>First error</summary><pre>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+
+Call Log:
+- Timeout 5000ms exceeded while waiting on the predicate
+
+   at ../pages/LoginPage.ts:47
+
+  45 |         await expect.poll(async () =&gt; (
+  46 |             this.page.url().includes(&#x27;/inventory&#x27;) || await this.errorBox.isVisible()
+&gt; 47 |         )).toBe(true);
+     |            ^
+  48 |     }
+  49 |
+  50 |     async waitForLoginButtonHidden(): Promise&lt;void&gt; {
+    at LoginPage.loginAs (src/pages/LoginPage.ts:47:12)
+    at src/tests/flakyDemo/ttacart-flaky.spec.ts:38:9</pre></details></td><td class="result passed">✓ Passed</td><td class="result failed">✕ Failed</td><td class="result passed">✓ Passed</td><td><span class="chip flaky">⇄ Flaky</span></td><td>Quarantine it, then fix the cause of the flakiness.</td></tr><tr><td><strong>a user from the shared pool sorts products by price</strong><span class="file">flakyDemo/ttacart-flaky.spec.ts</span><details><summary>First error</summary><pre>Error: cheapest product first for problem_user
+
+expect(locator).toHaveText(expected) failed
+
+Locator:  locator(&#x27;[data-test=&quot;inventory-item-price&quot;]&#x27;).first()
+Expected: &quot;$7.99&quot;
+Received: &quot;$29.99&quot;
+Timeout:  5000ms
+
+Call log:
+  - cheapest product first for problem_user locator(&#x27;[data-test=&quot;inventory-item-price&quot;]&#x27;).first() with timeout 5000ms
+  - waiting for locator(&#x27;[data-test=&quot;inventory-item-price&quot;]&#x27;).first()
+    14 × locator resolved to &lt;div class=&quot;item-price&quot; data-test=&quot;inventory-item-price&quot;&gt;$29.99&lt;/div&gt;
+       - unexpected value &quot;$29.99&quot;
+
+
+  53 |             page.locator(&#x27;[data-test=&quot;inventory-item-price&quot;]&#x27;).first(),
+  54 |             `cheapest product first for ${username}`,
+&gt; 55 |         ).toHaveText(&#x27;$7.99&#x27;);
+     |           ^
+  56 |     });
+  57 | });
+  58 |
+    at src/tests/flakyDemo/ttacart-flaky.spec.ts:55:11</pre></details></td><td class="result passed">✓ Passed</td><td class="result failed">✕ Failed</td><td class="result failed">✕ Failed</td><td><span class="chip flaky">⇄ Flaky</span></td><td>Quarantine it, then fix the cause of the flakiness.</td></tr><tr><td><strong>should show two items in cart (deliberately fails)</strong><span class="file">aiTests/e2e-checkout-failure.spec.ts</span><details><summary>First error</summary><pre>Error: cart row count
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: 2
+Received: 1
+
+  60 |         await visualStep(page, &#x27;Cart page: expect two items in cart&#x27;, async () =&gt; {
+  61 |             await cartPage.open();
+&gt; 62 |             expect(await cartPage.rowCount(), &#x27;cart row count&#x27;).toBe(2);
+     |                                                                 ^
+  63 |         });
+  64 |     });
+  65 | });
+    at src/tests/aiTests/e2e-checkout-failure.spec.ts:62:65
+    at src/utils/visualSteps.ts:37:9
+    at visualStep (src/utils/visualSteps.ts:36:5)
+    at src/tests/aiTests/e2e-checkout-failure.spec.ts:60:9</pre></details></td><td class="result failed">✕ Failed</td><td class="result failed">✕ Failed</td><td class="result failed">✕ Failed</td><td><span class="chip failed">✕ Real failure</span></td><td>File a bug. Failed in every build.</td></tr><tr><td><strong>should show the expected items in cart (flaky)</strong><span class="file">aiTests/e2e-checkout-flaky.spec.ts</span><details><summary>First error</summary><pre>Error: cart row count
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: 2
+Received: 1
+
+  65 |         await visualStep(page, `Cart page: expect ${expectedRows} item(s) in cart`, async () =&gt; {
+  66 |             await cartPage.open();
+&gt; 67 |             expect(await cartPage.rowCount(), &#x27;cart row count&#x27;).toBe(expectedRows);
+     |                                                                 ^
+  68 |         });
+  69 |     });
+  70 | });
+    at src/tests/aiTests/e2e-checkout-flaky.spec.ts:67:65
+    at src/utils/visualSteps.ts:37:9
+    at visualStep (src/utils/visualSteps.ts:36:5)
+    at src/tests/aiTests/e2e-checkout-flaky.spec.ts:65:9</pre></details></td><td class="result failed">✕ Failed</td><td class="result failed">✕ Failed</td><td class="result failed">✕ Failed</td><td><span class="chip failed">✕ Real failure</span></td><td>File a bug. Failed in every build.</td></tr><tr><td><strong>Login with valid credns</strong><span class="file">login.spec.ts</span><details><summary>First error</summary><pre>TimeoutError: locator.fill: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator(&#x27;[data-test=&quot;username&quot;]&#x27;)
+
+
+   at ../utils/UtilElementLocator.ts:69
+
+  67 |         const loc = this.toLocator(target);
+  68 |         this.log.debug(`fill ${this.describe(target)}`);
+&gt; 69 |         await loc.fill(value, { timeout });
+     |                   ^
+  70 |     }
+  71 |     async type(target: Flex, value: string, timeout: number = DEFAULT_ACTION_TIMEOUT_MS): Promise&lt;void&gt; {
+  72 |         // Note: Playwright deprecated .type() in favour of .pressSequentially().
+    at UtilElementLocator.fill (src/utils/UtilElementLocator.ts:69:19)
+    at LoginPage.loginAs (src/pages/LoginPage.ts:42:23)
+    at src/tests/login.spec.ts:7:29</pre></details></td><td class="result failed">✕ Failed</td><td class="result failed">✕ Failed</td><td class="result failed">✕ Failed</td><td><span class="chip failed">✕ Real failure</span></td><td>File a bug. Failed in every build.</td></tr><tr><td><strong>should complete checkout successfully (stable)</strong><span class="file">aiTests/e2e-checkout-flaky.spec.ts</span></td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td><span class="chip passed">✓ Stable pass</span></td><td>No action. Passed in every build.</td></tr><tr><td><strong>should complete checkout successfully</strong><span class="file">e2e/e2e-checkout-with-visualStep.spec.ts</span></td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td><span class="chip passed">✓ Stable pass</span></td><td>No action. Passed in every build.</td></tr><tr><td><strong>should complete checkout successfully</strong><span class="file">e2e/e2e-checkout.spec.ts</span></td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td><span class="chip passed">✓ Stable pass</span></td><td>No action. Passed in every build.</td></tr><tr><td><strong>should complete checkout successfully</strong><span class="file">e2e/e2e-checkout_validFixture.spec.ts</span></td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td><span class="chip passed">✓ Stable pass</span></td><td>No action. Passed in every build.</td></tr><tr><td><strong>should reject login for a locked-out user</strong><span class="file">e2e/e2e-checkout_validFixture.spec.ts</span></td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td><span class="chip passed">✓ Stable pass</span></td><td>No action. Passed in every build.</td></tr><tr><td><strong>error_user can log in and see the product inventory</strong><span class="file">e2e/e2e_login-error-user.spec.ts</span></td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td class="result passed">✓ Passed</td><td><span class="chip passed">✓ Stable pass</span></td><td>No action. Passed in every build.</td></tr></tbody></table></div>
+</main></body></html>

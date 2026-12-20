@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run POST Test and Open Report</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #222; }
+    pre  { background: #f4f4f4; padding: 1rem; overflow-x: auto; border-radius: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    h1, h2, h3 { line-height: 1.25; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+<h1>Run the POST API test and open the custom report</h1>
+
+<p>Run from the project root:</p>
+<pre><code>BASE_URL=https://restful-booker.herokuapp.com npx playwright test src/tests/apiTests/01_restfulbooker_raw/02_post_operation.spec.ts --project=chromium --reporter=line,./src/utils/CustomReporter.ts; open tta-report/index.html</code></pre>
+
+<h2>Notes</h2>
+<ul>
+  <li><code>;</code> opens the report even when the test fails. With <code>&amp;&amp;</code>, a failing test would skip the report.</li>
+  <li><code>tta-report/index.html</code> redirects to the newest report, so the timestamped filename is not needed.</li>
+  <li><code>open</code> is macOS only.</li>
+  <li>Each run creates a new booking on the public restful-booker API.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{
+  "build": 1,
+  "started_at": "2026-12-20T04:09:55.772Z",
+  "duration_s": 25.4,
+  "summary": {
+    "passed": 8,
+    "failed": 4,
+    "flaky": 0,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "id": "aiTests/e2e-checkout-failure.spec.ts > @AI E2E @Checkout Checkout with AI data and RCA > should show two items in cart (deliberately fails) > chromium",
+      "test_name": "should show two items in cart (deliberately fails)",
+      "file": "aiTests/e2e-checkout-failure.spec.ts",
+      "status": "failed",
+      "duration_ms": 3577,
+      "error": "Error: cart row count\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 2\nReceived: 1\n\n  60 |         await visualStep(page, 'Cart page: expect two items in cart', async () => {\n  61 |             await cartPage.open();\n> 62 |             expect(await cartPage.rowCount(), 'cart row count').toBe(2);\n     |                                                                 ^\n  63 |         });\n  64 |     });\n  65 | });\n    at src/tests/aiTests/e2e-checkout-failure.spec.ts:62:65\n    at src/utils/visualSteps.ts:37:9\n    at visualStep (src/utils/visualSteps.ts:36:5)\n    at src/tests/aiTests/e2e-checkout-failure.spec.ts:60:9"
+    },
+    {
+      "id": "aiTests/e2e-checkout-flaky.spec.ts > @Flaky E2E @Checkout Checkout flakiness demo > should complete checkout successfully (stable) > chromium",
+      "test_name": "should complete checkout successfully (stable)",
+      "file": "aiTests/e2e-checkout-flaky.spec.ts",
+      "status": "passed",
+      "duration_ms": 5399,
+      "error": ""
+    },
+    {
+      "id": "aiTests/e2e-checkout-flaky.spec.ts > @Flaky E2E @Checkout Checkout flakiness demo > should show the expected items in cart (flaky) > chromium",
+      "test_name": "should show the expected items in cart (flaky)",
+      "file": "aiTests/e2e-checkout-flaky.spec.ts",
+      "status": "failed",
+      "duration_ms": 3815,
+      "error": "Error: cart row count\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 2\nReceived: 1\n\n  65 |         await visualStep(page, `Cart page: expect ${expectedRows} item(s) in cart`, async () => {\n  66 |             await cartPage.open();\n> 67 |             expect(await cartPage.rowCount(), 'cart row count').toBe(expectedRows);\n     |                                                                 ^\n  68 |         });\n  69 |     });\n  70 | });\n    at src/tests/aiTests/e2e-checkout-flaky.spec.ts:67:65\n    at src/utils/visualSteps.ts:37:9\n    at visualStep (src/utils/visualSteps.ts:36:5)\n    at src/tests/aiTests/e2e-checkout-flaky.spec.ts:65:9"
+    },
+    {
+      "id": "e2e/e2e_login-error-user.spec.ts > @Regression E2E @Login Login Feature > error_user can log in and see the product inventory > chromium",
+      "test_name": "error_user can log in and see the product inventory",
+      "file": "e2e/e2e_login-error-user.spec.ts",
+      "status": "passed",
+      "duration_ms": 2949,
+      "error": ""
+    },
+    {
+      "id": "e2e/e2e-checkout_validFixture.spec.ts > @P0 @Regression E2E @Checkout Checkout Feature > should complete checkout successfully > chromium",
+      "test_name": "should complete checkout successfully",
+      "file": "e2e/e2e-checkout_validFixture.spec.ts",
+      "status": "passed",
+      "duration_ms": 3330,
+      "error": ""
+    },
+    {
+      "id": "e2e/e2e-checkout_validFixture.spec.ts > @P0 @Regression E2E @Checkout Checkout Feature > should reject login for a locked-out user > chromium",
+      "test_name": "should reject login for a locked-out user",
+      "file": "e2e/e2e-checkout_validFixture.spec.ts",
+      "status": "passed",
+      "duration_ms": 1229,
+      "error": ""
+    },
+    {
+      "id": "e2e/e2e-checkout-with-visualStep.spec.ts > @P0 @Regression E2E @Checkout Checkout Feature > should complete checkout successfully > chromium",
+      "test_name": "should complete checkout successfully",
+      "file": "e2e/e2e-checkout-with-visualStep.spec.ts",
+      "status": "passed",
+      "duration_ms": 3031,
+      "error": ""
+    },
+    {
+      "id": "e2e/e2e-checkout.spec.ts > @P0 @Regression E2E @Checkout Checkout Feature > should complete checkout successfully > chromium",
+      "test_name": "should complete checkout successfully",
+      "file": "e2e/e2e-checkout.spec.ts",
+      "status": "passed",
+      "duration_ms": 3370,
+      "error": ""
+    },
+    {
+      "id": "flakyDemo/ttacart-flaky.spec.ts > @Flaky TTACart flaky demo > error_user adds two products to the cart > chromium",
+      "test_name": "error_user adds two products to the cart",
+      "file": "flakyDemo/ttacart-flaky.spec.ts",
+      "status": "failed",
+      "duration_ms": 7128,
+      "error": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('[data-test=\"shopping-cart-badge\"]')\nExpected: \"2\"\nReceived: \"1\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('[data-test=\"shopping-cart-badge\"]') with timeout 5000ms\n  - waiting for locator('[data-test=\"shopping-cart-badge\"]')\n    14 \u00d7 locator resolved to <span class=\"cart-badge\" data-test=\"shopping-cart-badge\">1</span>\n       - unexpected value \"1\"\n\n\n  23 |         await inventoryPage.addToCart('tta-fleece-jacket');\n  24 |\n> 25 |         await expect(page.locator('[data-test=\"shopping-cart-badge\"]')).toHaveText('2');\n     |                                                                         ^\n  26 |     });\n  27 |\n  28 |     // FLAKY NETWORK: the inventory page takes 3 to 7 seconds to respond, but\n    at src/tests/flakyDemo/ttacart-flaky.spec.ts:25:73"
+    },
+    {
+      "id": "flakyDemo/ttacart-flaky.spec.ts > @Flaky TTACart flaky demo > login reaches the inventory page on a slow network > chromium",
+      "test_name": "login reaches the inventory page on a slow network",
+      "file": "flakyDemo/ttacart-flaky.spec.ts",
+      "status": "passed",
+      "duration_ms": 5688,
+      "error": ""
+    },
+    {
+      "id": "flakyDemo/ttacart-flaky.spec.ts > @Flaky TTACart flaky demo > a user from the shared pool sorts products by price > chromium",
+      "test_name": "a user from the shared pool sorts products by price",
+      "file": "flakyDemo/ttacart-flaky.spec.ts",
+      "status": "passed",
+      "duration_ms": 2037,
+      "error": ""
+    },
+    {
+      "id": "login.spec.ts > POM with Login Page Simple > Login with valid credns > chromium",
+      "test_name": "Login with valid credns",
+      "file": "login.spec.ts",
+      "status": "failed",
+      "duration_ms": 15709,
+      "error": "TimeoutError: locator.fill: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"username\"]')\n\n\n   at ../utils/UtilElementLocator.ts:69\n\n  67 |         const loc = this.toLocator(target);\n  68 |         this.log.debug(`fill ${this.describe(target)}`);\n> 69 |         await loc.fill(value, { timeout });\n     |                   ^\n  70 |     }\n  71 |     async type(target: Flex, value: string, timeout: number = DEFAULT_ACTION_TIMEOUT_MS): Promise<void> {\n  72 |         // Note: Playwright deprecated .type() in favour of .pressSequentially().\n    at UtilElementLocator.fill (src/utils/UtilElementLocator.ts:69:19)\n    at LoginPage.loginAs (src/pages/LoginPage.ts:42:23)\n    at src/tests/login.spec.ts:7:29"
+    }
+  ]
+}
