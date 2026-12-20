@@ -31,7 +31,7 @@ Read the illustrated lesson in each chapter, try the question or exercise, then 
 | Build from an issue tracker | [Ticket readiness](#chapter-07-ai-agents), then [n8n](#chapter-08-n8n-agents) or [Langflow](#chapter-09-langflow) | Follow an issue key from the input through to the evidence in the result. |
 | Investigate an unsupported answer | [RAG Explorer](#chapter-10-rag-basics), then [QABuddy](#chapter-12-qabuddy-hybrid-rag-for-qa) | Inspect the retrieved passages before changing the generation prompt. |
 | Evaluate an assistant someone else built | [LLM evaluation](#chapter-18-why-evaluate-llms), then [the chatbot and voice exercises](#evaluate-a-model-a-chatbot-and-a-voice-agent) | Score an observed reply against independently supplied context. |
-| Trace a browser test step by step | [LangGraph and Playwright](#chapter-21-ai-agents-with-langgraph) | Follow a login check through Chromium, then see why a test that passed on retry goes to quarantine. |
+| Trace a browser test step by step | [LangGraph and Playwright](#chapter-21-ai-agents-with-langgraph) | Follow a login check through Chromium, then run a suite three times and see which tests are [flaky](#project-find-the-flaky-tests). |
 
 **Choose the environment for the exercise.** The root Python project uses Python 3.13 or newer and `uv`. Chapters 19 and 21 each have their own Python 3.12 environment and lockfile. Streamlit applications list their dependencies in their chapter, Java examples use Maven, and the front ends have their own Node manifests. A fixture, a recorded demo and a live provider call have different setup requirements. Each chapter identifies the path it uses. [Root project](pyproject.toml) · [DeepEval setup](chapter_19_DeepEval_Basics/install.md) · [LangGraph setup](chapter_21_AI_Agent_LangGraph/setup.md)
 
@@ -5016,7 +5016,7 @@ The real `.env` is gitignored.
 
 ## Part V · Evaluation and next steps
 
-Choose the quality you want to measure, run a deterministic check, then evaluate text and spoken answers. Chapter 20 brings those checks into a DeepEval framework. In Chapter 21, LangGraph runs a browser test, routes the results of a Playwright suite and controls a retry loop.
+Choose the quality you want to measure, run a deterministic check, then evaluate text and spoken answers. Chapter 20 brings those checks into a DeepEval framework. In Chapter 21, LangGraph runs a browser test, routes the results of a Playwright suite, controls a retry loop and finds flaky tests by comparing three builds.
 
 ### Chapter 18: Why Evaluate LLMs?
 
@@ -5144,10 +5144,14 @@ Two scripts print `'status': 'passed'`. Which one actually checked the login pag
 | [04 · Conditional edges](chapter_21_AI_Agent_LangGraph/test_04_Conditonal_Edges.py) | Give the graph three sample results. For each one, `route_by_status` selects a single action. |
 | [05 · TTA Cart with Playwright](chapter_21_AI_Agent_LangGraph/test_05_Real_TTA_Cart_with_Conditional_Edge.py) | Run three live checks, read their attempt history from `result.json` and reuse the router from example 04. |
 | [06 · Retry loop](chapter_21_AI_Agent_LangGraph/test_06_Loop_Retry.py) | Watch a conditional edge send a simulated failure back to `run_test` until the test passes or uses all three attempts. |
+| [07 · Checkpointer memory](chapter_21_AI_Agent_LangGraph/test_07_checkpointer_memory.py) | Call the same graph three times. Each `thread_id` keeps its own list of runs. |
+| [08 · Human in the loop](chapter_21_AI_Agent_LangGraph/test_08_Human_In_Loop.py) | The graph stops at `interrupt()`, asks whether to quarantine two tests, and continues with your answer. |
+| [09 · LLM node](chapter_21_AI_Agent_LangGraph/test_09_LLM_Node.py) | An LLM reads three failure logs, picks one of four categories for each, and a conditional edge selects the action. |
+| [Project · Flaky Test Analyzer](chapter_21_AI_Agent_LangGraph/test_Project_Flaky_Analyzer.py) | Run a Playwright framework three times, find the flaky tests and open an HTML dashboard. |
 
 #### Run the examples
 
-Start at the repository root. Chapter 21 uses Python 3.12 and its own lockfile. All six examples run without API keys. Try the four local examples first.
+Start at the repository root. Chapter 21 uses Python 3.12 and its own lockfile. Example 09 needs a free Groq key. Everything else runs without API keys. Try these six local examples first. Example 08 waits for you to type `yes` or `no`.
 
 ```sh
 cd chapter_21_AI_Agent_LangGraph
@@ -5156,6 +5160,8 @@ uv run --locked python test_01_helloworld_langGraph.py
 uv run --locked python test_02_linear_pipeline.py
 uv run --locked python test_04_Conditonal_Edges.py
 uv run --locked python test_06_Loop_Retry.py
+uv run --locked python test_07_checkpointer_memory.py
+uv run --locked python test_08_Human_In_Loop.py
 ```
 
 Stay in the chapter folder for the live tests. Install Chromium once, then run example 03 with internet access and a desktop session.
@@ -5212,6 +5218,85 @@ Flaky
 ```
 
 **Try it.** In example 06, change the third simulated outcome to `"failed"`. Predict the verdict, then run the script again. Which condition prevents a fourth attempt?
+
+#### Add memory, an approval step and an LLM
+
+![Three separate ideas: a ledger for memory, a lowered gate for approval and a sorting machine for LLM triage.](chapter_21_AI_Agent_LangGraph/assets/diagrams/05_memory_approval_llm.webp)
+
+Each of these examples adds one idea to the graphs above.
+
+- **Memory.** Example 07 compiles the graph with a **checkpointer**, which saves the state after each step. After three runs, the `nightly-regression` thread remembers all three. The `smoke` thread has only its own run. `InMemorySaver` forgets everything when the script ends.
+- **Approval.** Example 08 calls `interrupt()` inside a node. The graph saves its state and stops. `Command(resume=answer)` restarts it with your answer.
+- **LLM triage.** Example 09 asks an LLM to label a failure as `product_bug`, `test_bug`, `environment` or `flaky`. A Pydantic model limits the reply to those four, so the router always gets a name it knows.
+
+Example 09 sends its three sample logs to Groq. Add your key before you run it.
+
+```sh
+cp .env.example .env          # then add your GROQ_API_KEY
+uv run --locked python test_09_LLM_Node.py
+```
+
+#### Project: find the flaky tests
+
+![Playwright produces three builds. A triage step compares them and a dashboard shows the trend.](chapter_21_AI_Agent_LangGraph/assets/diagrams/03_flaky_analyzer_pipeline.webp)
+
+**What is it?** A LangGraph agent that attaches to a Playwright framework, runs the same tests three times and compares the builds. A **flaky test** passes sometimes and fails sometimes while the code stays the same.
+
+**Why build it?** One failed run cannot tell you whether the product is broken or the test is unreliable. Several runs of the same code can.
+
+You need [Node.js](https://nodejs.org), `uv` and internet access. From the Chapter 21 folder, run one command.
+
+```sh
+uv run --locked python test_Project_Flaky_Analyzer.py
+```
+
+The first run also installs the framework's packages and Chromium. Three builds then take a little over a minute. The last lines print the link to the dashboard. Add `--builds 5` for more builds, `--analyze-only` to reuse the saved ones, or `--headed` to watch the browser.
+
+```mermaid
+flowchart LR
+    A["attach_framework"] -->|run| B1["run_build_1"] --> B2["run_build_2"] --> B3["run_build_3"] --> R["read_builds"]
+    A -->|--analyze-only| R
+    R --> T["triage"] --> D["build_dashboard"]
+
+    classDef step fill:#1f6feb,stroke:#0b3d91,color:#fff
+    classDef build fill:#2da44e,stroke:#0f5323,color:#fff
+    class A,R,T,D step
+    class B1,B2,B3 build
+```
+
+The agent uses only the ideas from examples 01 to 05. The `triage` node calls a second, smaller graph once per test, and that graph reuses `route_by_status` from example 04. There is no LLM in it. One rule decides the verdict.
+
+![Three passes are a stable pass, three failures are a real failure, and a mix is flaky.](chapter_21_AI_Agent_LangGraph/assets/diagrams/04_flaky_triage_rule.webp)
+
+```python
+def read_history(state: TriageState) -> dict:
+    results = set(state["history"])
+    if results == {"passed"}:
+        return {"status": "passed"}
+    if results == {"failed"}:
+        return {"status": "failed"}
+    return {"status": "flaky"}  # mixed across builds, or passed on a retry
+```
+
+The [framework](chapter_21_AI_Agent_LangGraph/AdvancePlaywrightFramework3x/) tests [TTA Cart](https://app.thetestingacademy.com/playwright/ttacart/). It includes [three deliberately flaky tests](chapter_21_AI_Agent_LangGraph/AdvancePlaywrightFramework3x/src/tests/flakyDemo/ttacart-flaky.spec.ts) that each pass about half the time. One hits an app that ignores some clicks, one waits on a slow network, and one picks its user at random.
+
+Here is the [recorded run](chapter_21_AI_Agent_LangGraph/flaky_reports/) of 12 tests.
+
+| Build | Passed | Flaky failures | Real failures |
+|---|---|---|---|
+| Build 1 | 8 | 1 | 3 |
+| Build 2 | 6 | 3 | 3 |
+| Build 3 | 8 | 1 | 3 |
+
+![The Flaky Test Dashboard with totals, three trend lines and a table of what happened in each build.](chapter_21_AI_Agent_LangGraph/assets/screenshots/flaky_dashboard.webp)
+
+**Q&A: what should you trust?**
+
+- **Q: Is every "real failure" really broken?** A: No. One of the three is a random test that happened to fail in all three builds. A test that passes half the time gives the same result three times in a row about one time in four. Run more builds to catch it.
+- **Q: Why are Playwright retries turned off?** A: A retry hides the failure that the comparison needs. Each build records one attempt per test.
+- **Q: Does the agent file bugs or quarantine tests?** A: No. The dashboard suggests the next step and you decide.
+
+**Try it.** Run the agent with `--builds 6`. Which tests change verdict, and why?
 
 [Chapter folder](chapter_21_AI_Agent_LangGraph/) · [Setup guide](chapter_21_AI_Agent_LangGraph/setup.md) · [Codex illustrations and prompts](chapter_21_AI_Agent_LangGraph/assets/diagrams/) · [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
 

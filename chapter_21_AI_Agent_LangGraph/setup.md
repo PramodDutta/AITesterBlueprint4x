@@ -134,6 +134,24 @@ It skips the LangGraph actions. Set `TTA_CART_URL` to override the default login
 uv run --locked python "Playwright Framework Python/run_tests.py"
 ```
 
+## Run examples 07, 08 and 09
+
+Examples 07 and 08 need no API key. Example 08 asks a yes or no question, or
+you can pass the answer on the command line.
+
+```sh
+uv run --locked python test_07_checkpointer_memory.py
+uv run --locked python test_08_Human_In_Loop.py yes
+```
+
+Example 09 calls an LLM through Groq. Get a free key from
+[console.groq.com/keys](https://console.groq.com/keys) and add it to `.env`.
+
+```sh
+cp .env.example .env
+uv run --locked python test_09_LLM_Node.py
+```
+
 ## Run the Flaky Test Analyzer project
 
 [test_Project_Flaky_Analyzer.py](test_Project_Flaky_Analyzer.py) is a LangGraph
