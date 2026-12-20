@@ -5290,6 +5290,14 @@ Here is the [recorded run](chapter_21_AI_Agent_LangGraph/flaky_reports/) of 12 t
 
 ![The Flaky Test Dashboard with totals, three trend lines and a table of what happened in each build.](chapter_21_AI_Agent_LangGraph/assets/screenshots/flaky_dashboard.webp)
 
+The table lists every test with its result in each build, the verdict and a suggested next step. Flaky tests come first.
+
+![The dashboard table: three flaky tests, three real failures and six stable passes, with each build's result.](chapter_21_AI_Agent_LangGraph/assets/screenshots/flaky_dashboard_tests.webp)
+
+Open **First error** under a test to see why it failed. Here the test added two products, but the cart badge showed 1 because TTA Cart ignored a click.
+
+![A flaky test opened to show its error: the cart badge expected 2 and received 1.](chapter_21_AI_Agent_LangGraph/assets/screenshots/flaky_dashboard_error.webp)
+
 **Q&A: what should you trust?**
 
 - **Q: Is every "real failure" really broken?** A: No. One of the three is a random test that happened to fail in all three builds. A test that passes half the time gives the same result three times in a row about one time in four. Run more builds to catch it.

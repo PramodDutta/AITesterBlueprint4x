@@ -204,6 +204,20 @@ Each full run replaces everything in `flaky_reports/`.
 - `build_1.json`, `build_2.json`, `build_3.json` hold each build's results.
 - `flaky_dashboard.html` shows the totals, the trend lines and every test.
 
+### Read the dashboard
+
+The top of the page shows the totals, a trend line for each kind of result and a summary of each build.
+
+![The Flaky Test Dashboard with totals, three trend lines and a table of what happened in each build.](assets/screenshots/flaky_dashboard.webp)
+
+The table lists every test with its result in each build, the verdict and a suggested next step. Flaky tests come first.
+
+![The dashboard table: three flaky tests, three real failures and six stable passes, with each build's result.](assets/screenshots/flaky_dashboard_tests.webp)
+
+Open **First error** under a test to see why it failed. Here the test added two products, but the cart badge showed 1 because TTA Cart ignored a click.
+
+![A flaky test opened to show its error: the cart badge expected 2 and received 1.](assets/screenshots/flaky_dashboard_error.webp)
+
 ### The deliberately flaky tests
 
 [ttacart-flaky.spec.ts](AdvancePlaywrightFramework3x/src/tests/flakyDemo/ttacart-flaky.spec.ts)
